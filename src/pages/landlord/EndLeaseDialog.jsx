@@ -24,7 +24,7 @@ export default function EndLeaseDialog({ lease, onClose, onSaved }) {
       <form onSubmit={submit} noValidate className="space-y-5 text-ink">
         <p className="text-muted">
           {started
-            ? 'The lease stays active until its last day has passed. After that, the unit is free but not listed, so you can prepare it first.'
+            ? 'The lease stays active until its last day has passed. After that, the unit is free but not listed, so you can prepare it first. The rent of the last month is charged by days.'
             : `This lease has not started yet. It begins on ${formatDate(startDate)}. Cancelling frees the unit at once.`}
         </p>
         <FormError>{form.formError}</FormError>

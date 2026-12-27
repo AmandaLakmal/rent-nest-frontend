@@ -13,6 +13,11 @@ export const tours = {
     ['lease-clauses', 'Clauses', 'Write the rules of the agreement. The tenant can read every clause.'],
     ['save', 'Save, then activate', 'Saving makes a draft that only staff can see. Check it, then activate it.'],
   ],
+  'review-slip': [
+    ['slip', 'The slip', 'Open it in full size and read the amount, the date and the account number.'],
+    ['slip-details', 'What it pays', 'See the bill, and what will be left to pay after you confirm.'],
+    ['slip-actions', 'Your answer', 'Confirm when the money is in your bank account. Reject it with a reason if something is wrong.'],
+  ],
   'add-unit': [
     ['unit-basics', 'The unit', 'A unit is one place you rent out, such as an annexe, a flat or a room.'],
     ['unit-rent', 'Rent', 'Enter the rent for one month. Every later change is kept in the audit log.'],
