@@ -17,6 +17,7 @@ import { formatRupees } from '../../utils/money'
 import OnlineResult from './OnlineResult'
 import RecordReply from './RecordReply'
 import TenantBills from './TenantBills'
+import TenantRepairs from './TenantRepairs'
 
 function TenantLease({ id }) {
   const lease = useApi(`/api/leases/${id}`)
@@ -42,7 +43,6 @@ function TenantLease({ id }) {
   )
 }
 
-/** Repairs join this page when that feature is built. */
 export default function TenantHomePage() {
   const { user } = useAuth()
   const { data, error, refetch } = useApi('/api/leases')
@@ -70,6 +70,7 @@ export default function TenantHomePage() {
       ) : (
         <>
           <TenantBills key={version} onChanged={refetchOwed} />
+          <TenantRepairs canReport={leases.some((l) => l.status === 'ACTIVE' && l.started !== false)} />
           {leases.length > 1 && (
             <FilterTabs label="Lease" value={current} onChange={setChosen} options={leases.map((l) => [String(l.id), `${l.unitName}, from ${formatDate(l.startDate)}`])} />
           )}

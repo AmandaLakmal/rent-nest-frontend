@@ -1,5 +1,5 @@
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
-import { Building2, Ellipsis, FileText, House, LogOut, MessageSquareText, ScrollText, Users, Wallet } from 'lucide-react'
+import { Building2, Ellipsis, FileText, House, LogOut, MessageSquareText, ScrollText, Users, Wallet, Wrench, Zap } from 'lucide-react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import ThemeMenu from '../components/navigation/ThemeMenu'
 import Logo from '../components/ui/Logo'
@@ -11,8 +11,10 @@ const linksFor = (user) => [
   { to: homePath(user), label: 'Home', Icon: House, end: true },
   ...[
     { to: '/landlord/payments', label: 'Payments', Icon: Wallet, roles: STAFF },
+    { to: '/landlord/repairs', label: 'Repairs', Icon: Wrench, roles: STAFF },
     { to: '/landlord/leases', label: 'Leases', Icon: FileText, roles: STAFF },
     { to: '/landlord/properties', label: 'Properties', Icon: Building2, roles: STAFF },
+    { to: '/landlord/utilities', label: 'Shared bills', Icon: Zap, roles: STAFF },
     { to: '/landlord/enquiries', label: 'Enquiries', Icon: MessageSquareText, roles: STAFF },
     { to: '/landlord/users', label: 'Users', Icon: Users, roles: ['COMPANY_ADMIN'] },
     { to: '/landlord/audit', label: 'Audit log', Icon: ScrollText, roles: ['COMPANY_ADMIN', 'LANDLORD'] },

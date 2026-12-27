@@ -18,6 +18,14 @@ export const tours = {
     ['slip-details', 'What it pays', 'See the bill, and what will be left to pay after you confirm.'],
     ['slip-actions', 'Your answer', 'Confirm when the money is in your bank account. Reject it with a reason if something is wrong.'],
   ],
+  'worker-home': [
+    ['job', 'Your jobs', 'Each row is one job. Urgent ones are first. Tap a job to see the address and the problem.'],
+  ],
+  'worker-job': [
+    ['job-status', 'Tell us where it is', 'Tap "Start work" when you begin, and "Mark as fixed" when it is finished.'],
+    ['job-photos', 'Add photos', 'Take a photo of the finished work.'],
+    ['job-cost', 'Add the cost', 'Enter the total for work and parts. The tenant does not see it.'],
+  ],
   'add-unit': [
     ['unit-basics', 'The unit', 'A unit is one place you rent out, such as an annexe, a flat or a room.'],
     ['unit-rent', 'Rent', 'Enter the rent for one month. Every later change is kept in the audit log.'],
