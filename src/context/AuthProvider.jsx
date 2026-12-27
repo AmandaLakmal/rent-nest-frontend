@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getMe, logout as logoutRequest } from '../api/auth'
 import { SESSION_ENDED } from '../api/client'
+import { companyInAddress, mainUrl } from '../utils/address'
 import { AuthContext } from './auth-context'
 
 /** status: 'loading', 'ready' or 'error' (the backend could not be reached). */
@@ -11,7 +12,11 @@ export default function AuthProvider({ children }) {
     () =>
       getMe()
         .then((user) => setState({ status: 'ready', user }))
-        .catch((error) => setState({ status: error.status === 401 ? 'ready' : 'error', user: null })),
+        .catch((error) => {
+          // Logged in, but this address belongs to another company. The main site opens the right one.
+          if (error.status === 403 && companyInAddress()) window.location.replace(mainUrl('/login'))
+          else setState({ status: error.status === 401 ? 'ready' : 'error', user: null })
+        }),
     [],
   )
 

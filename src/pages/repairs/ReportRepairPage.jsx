@@ -77,7 +77,7 @@ function ReportForm({ units, home }) {
     }
     form.allowLeave()
     toast(failed ? `Report sent, but ${failed} of ${photos.length} photos did not arrive. Add them here` : 'Report sent. You can follow it here')
-    navigate(`${home}/${saved.id}`, { replace: true })
+    navigate(`${home}/${saved.id}`, { replace: true, state: { reported: true } })
   })
 
   return (

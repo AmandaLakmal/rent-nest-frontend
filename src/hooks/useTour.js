@@ -2,10 +2,13 @@ import { useCallback, useEffect } from 'react'
 import { apiGet, apiPut } from '../api/client'
 import { tours } from '../tours/tours'
 
+// The menu is on the page twice, for computers and for phones. Only one can be seen.
+const find = (name) => [...document.querySelectorAll(`[data-tour="${name}"]`)].find((e) => e.getClientRects().length > 0)
+
 async function start(key) {
   const steps = tours[key]
-    .filter(([name]) => document.querySelector(`[data-tour="${name}"]`))
-    .map(([name, title, description]) => ({ element: `[data-tour="${name}"]`, popover: { title, description } }))
+    .filter(([name]) => find(name))
+    .map(([name, title, description]) => ({ element: () => find(name), popover: { title, description } }))
   if (steps.length === 0) return null
   const [{ driver }] = await Promise.all([import('driver.js'), import('driver.js/dist/driver.css'), import('../styles/tour.css')])
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches

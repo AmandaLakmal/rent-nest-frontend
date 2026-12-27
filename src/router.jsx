@@ -56,6 +56,7 @@ export const router = createBrowserRouter([
         { path: '/landlord/repairs/:id', lazy: repair },
         { path: '/landlord/utilities', lazy: page(() => import('./pages/landlord/SharedBillsPage')) },
         { path: '/landlord/utilities/new', lazy: page(() => import('./pages/landlord/ShareBillPage')) },
+        { path: '/landlord/reports', lazy: page(() => import('./pages/landlord/ReportsPage')) },
         { path: '/landlord/enquiries', lazy: page(() => import('./pages/landlord/EnquiriesPage')) },
       ]),
       portal(['COMPANY_ADMIN', 'LANDLORD'], [{ path: '/landlord/audit', lazy: page(() => import('./pages/landlord/AuditPage')) }]),

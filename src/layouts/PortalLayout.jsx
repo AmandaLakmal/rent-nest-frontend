@@ -1,5 +1,5 @@
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
-import { Building2, Ellipsis, FileText, House, LogOut, MessageSquareText, ScrollText, Users, Wallet, Wrench, Zap } from 'lucide-react'
+import { Building2, ChartColumn, Ellipsis, FileText, House, LogOut, MessageSquareText, ScrollText, Users, Wallet, Wrench, Zap } from 'lucide-react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import ThemeMenu from '../components/navigation/ThemeMenu'
 import Logo from '../components/ui/Logo'
@@ -15,6 +15,7 @@ const linksFor = (user) => [
     { to: '/landlord/leases', label: 'Leases', Icon: FileText, roles: STAFF },
     { to: '/landlord/properties', label: 'Properties', Icon: Building2, roles: STAFF },
     { to: '/landlord/utilities', label: 'Shared bills', Icon: Zap, roles: STAFF },
+    { to: '/landlord/reports', label: 'Reports', Icon: ChartColumn, roles: STAFF },
     { to: '/landlord/enquiries', label: 'Enquiries', Icon: MessageSquareText, roles: STAFF },
     { to: '/landlord/users', label: 'Users', Icon: Users, roles: ['COMPANY_ADMIN'] },
     { to: '/landlord/audit', label: 'Audit log', Icon: ScrollText, roles: ['COMPANY_ADMIN', 'LANDLORD'] },
@@ -39,7 +40,7 @@ export default function PortalLayout() {
         <Link to={homePath(user)} aria-label="RentNest home" className="flex min-h-11 items-center rounded-lg px-1 lg:px-2.5">
           <Logo size={32} />
         </Link>
-        <nav aria-label="Main" className="mt-5 hidden flex-col gap-1 lg:flex">
+        <nav aria-label="Main" data-tour="menu" className="mt-5 hidden flex-col gap-1 lg:flex">
           {links.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className="flex min-h-11 items-center gap-3 rounded-control px-3 transition hover:bg-white/10 aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-on-accent">
               <Icon size={20} aria-hidden="true" />
@@ -67,7 +68,7 @@ export default function PortalLayout() {
       </main>
 
       {links.length > 1 && (
-        <nav aria-label="Main" data-tone="surface" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <nav aria-label="Main" data-tour="menu" data-tone="surface" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
           {tabs.map(({ to, label, Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={tab}>
               <Icon size={22} aria-hidden="true" />

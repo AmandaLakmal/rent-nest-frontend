@@ -21,6 +21,7 @@ import { formatDateTime } from '../../utils/dates'
 import { preparePhoto } from '../../utils/photos'
 import { CATEGORIES, URGENCIES, categoryLabel, closedWithoutWork, urgencyLabel } from '../../utils/repairs'
 import RepairActions from './RepairActions'
+import RepairHelper from './RepairHelper'
 
 const BACK = { TENANT: { to: '/tenant', label: 'Home' }, WORKER: { to: '/worker', label: 'Your jobs' } }
 const events = {
@@ -141,6 +142,8 @@ export default function RepairPage() {
         {dismissed ? <p className="rounded-control bg-soft px-4 py-3 break-words">Reason: {history.at(-1).note}</p> : <RepairProgress repair={repair} />}
         <RepairActions key={status} repair={repair} role={role} onChanged={changed} />
       </Card>
+
+      <RepairHelper repair={repair} role={role} onLoaded={refetch} onChanged={changed} />
 
       <Card title="The problem">
         {repair.description && <p className="mb-5 break-words whitespace-pre-line">{repair.description}</p>}

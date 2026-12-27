@@ -71,7 +71,7 @@ export default function PayPanel({ invoice: { bill, onlinePayment }, onSent }) {
   const [way, setWay] = useState('SLIP')
   if (Number(bill.balance) === 0) return null
   return (
-    <div className="rounded-control bg-soft p-5">
+    <div data-tour="pay" className="rounded-control bg-soft p-5">
       <h3 className="mb-4 text-xl">Pay this bill</h3>
       {Number(bill.waiting) > 0 && (
         <p role="status" className="mb-4 rounded-control bg-wait px-4 py-3 text-on-wait">

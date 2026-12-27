@@ -12,8 +12,10 @@ import PageHeader from '../../components/layout/PageHeader'
 import FilterTabs from '../../components/navigation/FilterTabs'
 import { useApi } from '../../hooks/useApi'
 import { useAuth } from '../../hooks/useAuth'
+import { useTour } from '../../hooks/useTour'
 import { formatDate } from '../../utils/dates'
 import { formatRupees } from '../../utils/money'
+import AskLease from './AskLease'
 import OnlineResult from './OnlineResult'
 import RecordReply from './RecordReply'
 import TenantBills from './TenantBills'
@@ -47,11 +49,15 @@ export default function TenantHomePage() {
   const { user } = useAuth()
   const { data, error, refetch } = useApi('/api/leases')
   const bills = useApi('/api/invoices/summary')
+  const ai = useApi('/api/ai/status')
+  const [billsReady, setBillsReady] = useState(false)
   const [params] = useSearchParams()
   const [version, setVersion] = useState(0)
   const [chosen, setChosen] = useState(null)
   const leases = data?.items ?? []
   const current = chosen ?? String((leases.find((l) => l.status === 'ACTIVE') ?? leases[0])?.id ?? '')
+  const showBills = useCallback(() => setBillsReady(true), [])
+  const showTour = useTour('tenant-home', billsReady && !ai.loading)
   const name = user.fullName.split(' ')[0]
   const owed = Number(bills.data?.owed ?? 0)
   const { refetch: refetchOwed } = bills
@@ -63,17 +69,18 @@ export default function TenantHomePage() {
     : bills.data && owed === 0 && leases.length > 0 ? 'You have nothing to pay now.' : formatDate(new Date())
   return (
     <>
-      <PageHeader title={owed > 0 ? `${name}, you owe ${formatRupees(owed)}` : `Hello, ${name}`} text={text} />
+      <PageHeader title={owed > 0 ? `${name}, you owe ${formatRupees(owed)}` : `Hello, ${name}`} text={text} onHelp={billsReady ? showTour : undefined} />
       {params.get('payment') && <OnlineResult paymentId={params.get('payment')} onFinished={reloadBills} />}
       {error ? <ErrorState message={error.message} onRetry={refetch} /> : !data ? <Skeleton /> : leases.length === 0 ? (
         <EmptyState title="Your account is ready" text="Your lease will appear here when your landlord activates it." />
       ) : (
         <>
-          <TenantBills key={version} onChanged={refetchOwed} />
+          <TenantBills key={version} onChanged={refetchOwed} onReady={showBills} />
           <TenantRepairs canReport={leases.some((l) => l.status === 'ACTIVE' && l.started !== false)} />
           {leases.length > 1 && (
             <FilterTabs label="Lease" value={current} onChange={setChosen} options={leases.map((l) => [String(l.id), `${l.unitName}, from ${formatDate(l.startDate)}`])} />
           )}
+          {ai.data?.ready && <AskLease key={`ask-${current}`} leaseId={Number(current)} />}
           <TenantLease key={current} id={current} />
         </>
       )}

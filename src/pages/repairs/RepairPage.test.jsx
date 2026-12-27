@@ -19,7 +19,7 @@ beforeEach(() => {
   repair = fixed
   document.cookie = 'XSRF-TOKEN=test'
   vi.stubGlobal('fetch', async (path, request) => {
-    if (request?.method === 'POST') sent.push([path, request.body])
+    if (['POST', 'PUT'].includes(request?.method) && !path.includes('/tours')) sent.push([path, request.body])
     const body = path.endsWith('/tours') ? ['worker-job'] : path.endsWith('/options') ? { units: [{ id: 2, name: 'Annexe A', propertyName: 'Lake House' }], workers: [] } : repair
     return { ok: true, status: 200, json: async () => body }
   })
@@ -67,4 +67,25 @@ test('a report needs only what is wrong', async () => {
   fireEvent.click(screen.getByText('Send report'))
   expect(await screen.findByText('Marked as fixed')).toBeTruthy()
   expect(JSON.parse(sent[0][1])).toEqual({ unitId: 2, title: 'Kitchen tap leaking', description: '', urgency: 'MEDIUM' })
+})
+
+const open1 = { ...fixed, status: 'REPORTED', worker: null, history: fixed.history.slice(0, 1), cost: 500 }
+
+test('a tenant answers the question of the repair helper', async () => {
+  repair = { ...open1, suggestion: { question: 'Is water on the floor?', answer: null } }
+  open('TENANT', '/tenant/repairs/4')
+  fireEvent.change(await screen.findByLabelText('Is water on the floor?', { exact: false }), { target: { value: 'Only a little' } })
+  fireEvent.click(screen.getByText('Send answer'))
+  await vi.waitFor(() => expect(sent).toHaveLength(1))
+  expect(sent[0]).toEqual(['/api/maintenance/4/answer', JSON.stringify({ answer: 'Only a little' })])
+})
+
+test('a suggestion changes nothing until staff use it', async () => {
+  repair = { ...open1, category: 'OTHER', urgency: 'MEDIUM', suggestion: { category: 'PLUMBING', urgency: 'URGENT', summary: 'The kitchen tap leaks.', question: 'Is water on the floor?', answer: null } }
+  open('COMPANY_ADMIN', '/tenant/repairs/4')
+  expect(await screen.findByText('Not answered yet')).toBeTruthy()
+  expect(sent).toHaveLength(0)
+  fireEvent.click(screen.getByText('Use this'))
+  await vi.waitFor(() => expect(sent).toHaveLength(1))
+  expect(JSON.parse(sent[0][1])).toEqual({ category: 'PLUMBING', urgency: 'URGENT', cost: 500 })
 })

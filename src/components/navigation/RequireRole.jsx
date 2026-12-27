@@ -1,11 +1,14 @@
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../../hooks/useAuth'
+import { otherAddress } from '../../utils/address'
 import { homePath } from '../../utils/roles'
 import ErrorState from '../feedback/ErrorState'
+import LeaveTo from './LeaveTo'
 
 /** For convenience only. The backend checks every permission itself. */
 export default function RequireRole({ roles }) {
   const { status, user, reload } = useAuth()
+  const { pathname, search } = useLocation()
   if (status === 'loading') return null
   if (status === 'error') {
     return (
@@ -16,5 +19,6 @@ export default function RequireRole({ roles }) {
   }
   if (!user) return <Navigate to="/login" replace />
   if (!roles.includes(user.role)) return <Navigate to={homePath(user)} replace />
-  return <Outlet />
+  const url = otherAddress(user, pathname + search)
+  return url ? <LeaveTo url={url} /> : <Outlet />
 }
