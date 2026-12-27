@@ -8,6 +8,7 @@ import { STAFF } from './utils/roles'
 const page = (load) => async () => ({ Component: (await load()).default })
 const home = page(() => import('./pages/portal/HomePage'))
 const propertyForm = page(() => import('./pages/landlord/PropertyFormPage'))
+const leaseForm = page(() => import('./pages/landlord/LeaseFormPage'))
 const unitForm = page(() => import('./pages/landlord/UnitFormPage'))
 
 const portal = (roles, children) => ({
@@ -40,11 +41,16 @@ export const router = createBrowserRouter([
         { path: '/landlord/properties/:id/edit', lazy: propertyForm },
         { path: '/landlord/properties/:propertyId/units/new', lazy: unitForm },
         { path: '/landlord/properties/units/:unitId', lazy: unitForm },
+        { path: '/landlord/leases', lazy: page(() => import('./pages/landlord/LeasesPage')) },
+        { path: '/landlord/leases/new', lazy: leaseForm },
+        { path: '/landlord/leases/:id', lazy: page(() => import('./pages/landlord/LeasePage')) },
+        { path: '/landlord/leases/:id/edit', lazy: leaseForm },
+        { path: '/landlord/leases/:id/records/:type', lazy: page(() => import('./pages/landlord/RecordPage')) },
         { path: '/landlord/enquiries', lazy: page(() => import('./pages/landlord/EnquiriesPage')) },
       ]),
       portal(['COMPANY_ADMIN', 'LANDLORD'], [{ path: '/landlord/audit', lazy: page(() => import('./pages/landlord/AuditPage')) }]),
       portal(['COMPANY_ADMIN'], [{ path: '/landlord/users', lazy: page(() => import('./pages/landlord/UsersPage')) }]),
-      portal(['TENANT'], [{ path: '/tenant', lazy: home }]),
+      portal(['TENANT'], [{ path: '/tenant', lazy: page(() => import('./pages/tenant/TenantHomePage')) }]),
       portal(['WORKER'], [{ path: '/worker', lazy: home }]),
     ],
   },

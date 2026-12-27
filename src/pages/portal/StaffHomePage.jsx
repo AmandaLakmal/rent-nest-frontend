@@ -1,4 +1,4 @@
-import { Building2, ChevronRight, MessageSquareText } from 'lucide-react'
+import { Building2, ChevronRight, FileText, MessageSquareText } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import EmptyState from '../../components/feedback/EmptyState'
 import ErrorState from '../../components/feedback/ErrorState'
@@ -14,18 +14,21 @@ export default function StaffHomePage() {
   const navigate = useNavigate()
   const properties = useApi('/api/properties?size=1')
   const enquiries = useApi('/api/enquiries?status=NEW&size=1')
-  const error = properties.error ?? enquiries.error
-  const cards = properties.data && enquiries.data && [
+  const leases = useApi('/api/leases?status=ACTIVE&size=1')
+  const all = [properties, enquiries, leases]
+  const error = all.find((a) => a.error)?.error
+  const cards = all.every((a) => a.data) && [
     { to: '/landlord/enquiries', Icon: MessageSquareText, number: enquiries.data.totalItems, label: enquiries.data.totalItems === 1 ? 'New enquiry' : 'New enquiries' },
+    { to: '/landlord/leases?status=ACTIVE', Icon: FileText, number: leases.data.totalItems, label: leases.data.totalItems === 1 ? 'Active lease' : 'Active leases' },
     { to: '/landlord/properties', Icon: Building2, number: properties.data.totalItems, label: properties.data.totalItems === 1 ? 'Property' : 'Properties' },
   ]
   return (
     <>
       <PageHeader title={`Hello, ${user.fullName.split(' ')[0]}`} text={formatDate(new Date())} />
-      {error ? <ErrorState message={error.message} onRetry={() => { properties.refetch(); enquiries.refetch() }} /> : !cards ? <Skeleton rows={2} /> : properties.data.totalItems === 0 ? (
+      {error ? <ErrorState message={error.message} onRetry={() => all.forEach((a) => a.refetch())} /> : !cards ? <Skeleton rows={2} /> : properties.data.totalItems === 0 ? (
         <EmptyState title="Start with your first property" text="Add a property, then the units you rent out. Available units appear on the public page." actionLabel="Add a property" onAction={() => navigate('/landlord/properties/new')} />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map(({ to, Icon, number, label }) => (
             <li key={to}>
               <Link to={to} className="flex items-center gap-4 rounded-card bg-surface p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-dialog">

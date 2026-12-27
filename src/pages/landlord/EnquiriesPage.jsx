@@ -7,6 +7,7 @@ import ErrorState from '../../components/feedback/ErrorState'
 import Skeleton from '../../components/feedback/Skeleton'
 import FormError from '../../components/form/FormError'
 import PageHeader from '../../components/layout/PageHeader'
+import FilterTabs from '../../components/navigation/FilterTabs'
 import Pagination from '../../components/navigation/Pagination'
 import AppButton from '../../components/ui/AppButton'
 import StatusBadge from '../../components/ui/StatusBadge'
@@ -76,13 +77,7 @@ export default function EnquiriesPage() {
   return (
     <>
       <PageHeader title="Enquiries" text="Messages from people who want to rent." />
-      <div role="group" aria-label="Status" className="mb-6 flex flex-wrap gap-2">
-        {FILTERS.map(([value, label]) => (
-          <button key={value} type="button" aria-pressed={status === value} onClick={() => setParams({ status: value })} className="h-11 rounded-full border border-primary px-4 text-[15px] font-medium text-primary transition duration-150 hover:bg-soft aria-pressed:bg-primary aria-pressed:text-on-primary">
-            {label}
-          </button>
-        ))}
-      </div>
+      <FilterTabs label="Status" options={FILTERS} value={status} onChange={(value) => setParams({ status: value })} />
       {error ? <ErrorState message={error.message} onRetry={refetch} /> : !data ? <Skeleton rows={3} /> : data.items.length === 0 ? (
         <EmptyState title={status === 'NEW' ? 'No new enquiries' : 'Nothing here'} text="Enquiries about your available units appear here." />
       ) : (

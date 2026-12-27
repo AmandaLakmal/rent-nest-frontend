@@ -16,7 +16,7 @@ export default function FieldShell({ label, hint, error, optional, children }) {
         'aria-describedby': describedBy,
         'aria-invalid': error ? true : undefined,
         className:
-          'h-12 w-full rounded-control border border-input bg-surface px-3 text-ink aria-invalid:border-2 aria-invalid:border-danger',
+          'h-12 w-full rounded-control border border-input bg-surface px-3 text-ink disabled:border-line disabled:bg-soft disabled:opacity-100 aria-invalid:border-2 aria-invalid:border-danger',
       })}
       {hint && <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>}
       {error && (
