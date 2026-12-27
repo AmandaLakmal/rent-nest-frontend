@@ -1,8 +1,9 @@
-import { CircleCheck, CircleMinus, Clock } from 'lucide-react'
+import { CircleCheck, CircleMinus, Clock, KeyRound } from 'lucide-react'
 
 const looks = {
   good: ['bg-paid text-on-paid', CircleCheck],
   waiting: ['bg-wait text-on-wait', Clock],
+  taken: ['bg-soft text-ink', KeyRound],
   off: ['bg-soft text-muted', CircleMinus],
 }
 

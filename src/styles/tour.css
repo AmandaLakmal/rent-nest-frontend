@@ -1,0 +1,70 @@
+.driver-popover.rn-tour {
+  max-width: min(340px, calc(100vw - 24px));
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--rn-surface);
+  color: var(--rn-text);
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  box-shadow: var(--rn-shadow-dialog);
+}
+.rn-tour .driver-popover-title {
+  padding-right: 56px;
+  font: 600 21px/1.2 'Outfit Variable', system-ui, sans-serif;
+}
+.rn-tour .driver-popover-description {
+  font: 400 16px/1.5 'Inter Variable', system-ui, sans-serif;
+  color: var(--rn-text);
+}
+.rn-tour .driver-popover-progress-text {
+  font-size: 14px;
+  color: var(--rn-muted);
+}
+.rn-tour .driver-popover-close-btn {
+  width: 64px;
+  height: 44px;
+  top: 8px;
+  right: 8px;
+  font: 600 15px 'Inter Variable', system-ui, sans-serif;
+  color: var(--rn-primary);
+}
+.rn-tour .driver-popover-navigation-btns button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--rn-soft);
+  color: var(--rn-primary);
+  font: 600 16px 'Inter Variable', system-ui, sans-serif;
+  text-shadow: none;
+}
+.rn-tour .driver-popover-navigation-btns .driver-popover-next-btn {
+  background: var(--rn-primary);
+  color: var(--rn-on-primary);
+}
+.rn-tour button:focus-visible {
+  outline: 3px solid var(--rn-focus);
+  outline-offset: 2px;
+}
+.rn-tour .driver-popover-arrow {
+  border-color: var(--rn-surface);
+}
+.rn-tour .driver-popover-arrow-side-left {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-top-color: transparent;
+}
+.rn-tour .driver-popover-arrow-side-right {
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  border-top-color: transparent;
+}
+.rn-tour .driver-popover-arrow-side-top {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+.rn-tour .driver-popover-arrow-side-bottom {
+  border-left-color: transparent;
+  border-top-color: transparent;
+  border-right-color: transparent;
+}
