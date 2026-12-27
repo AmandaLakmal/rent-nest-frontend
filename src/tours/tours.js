@@ -1,5 +1,17 @@
 /** Steps use data-tour names. A step with no matching part on the page is left out. */
 export const tours = {
+  'landlord-home': [
+    ['rent-month', 'Rent this month', 'See how much rent has arrived and how much is still missing.'],
+    ['who-owes', 'Who has not paid', 'Late bills are first. Tap a name to open the bill.'],
+    ['needs-you', 'What needs you', 'Slips to check, repairs and new enquiries. Tap one to deal with it.'],
+    ['menu', 'Menu', 'Everything else is here: leases, properties, shared bills and reports.'],
+  ],
+  'tenant-home': [
+    ['your-bill', 'Your bill', 'This is what you owe and the day it is due.'],
+    ['pay', 'Ways to pay', 'Send a photo of your bank slip, or pay online when your landlord uses PayHere.'],
+    ['report', 'Report a problem', 'Is something broken? Tell us here and follow the repair.'],
+    ['ask-lease', 'Ask about your lease', 'Write a question in your own words. The answer shows the exact words of your lease.'],
+  ],
   'add-property': [
     ['property-place', 'Name and address', 'Use a name you will recognise. The address is private: visitors never see it.'],
     ['property-area', 'Area', 'Visitors search by area, so use the usual name, such as Nugegoda.'],

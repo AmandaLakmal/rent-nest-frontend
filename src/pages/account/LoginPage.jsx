@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { login } from '../../api/auth'
 import FormError from '../../components/form/FormError'
@@ -13,12 +12,12 @@ import { goHome, homePath } from '../../utils/roles'
 import { email, required } from '../../utils/rules'
 
 export default function LoginPage() {
-  const { user, setUser } = useAuth()
+  const { status, user, setUser } = useAuth()
   const navigate = useNavigate()
   const message = useLocation().state?.message
-  const [alreadyLoggedIn] = useState(Boolean(user))
   const form = useForm({ email: '', password: '' }, { email, password: required('Enter your password') })
-  if (alreadyLoggedIn && user) return <Navigate to={homePath(user)} replace />
+  if (status === 'loading') return null
+  if (user && !form.saving) return <Navigate to={homePath(user)} replace />
 
   const submit = form.handleSubmit(async (values) => {
     const found = await login(values)

@@ -24,6 +24,7 @@
   --rn-wait-text: #6b4a00;
   --rn-late-bg: #fbddd2;
   --rn-late-text: #8a2e12;
+  --rn-chart-late: #e8623d;
   --rn-focus: #e8623d;
   --rn-shadow-card: 0 2px 14px rgb(11 79 85 / 0.16);
   --rn-shadow-dialog: 0 16px 48px rgb(8 56 60 / 0.28);
@@ -48,6 +49,7 @@
   --rn-wait-text: #ffe08a;
   --rn-late-bg: #5a2415;
   --rn-late-text: #ffc9b5;
+  --rn-chart-late: #ff9a7a;
   --rn-focus: #ff9a7a;
   --rn-shadow-card: 0 2px 14px rgb(0 0 0 / 0.4);
   --rn-shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.6);

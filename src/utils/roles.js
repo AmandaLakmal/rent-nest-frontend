@@ -1,3 +1,5 @@
+import { otherAddress } from './address'
+
 export const ROLES = [
   { value: 'PROPERTY_MANAGER', label: 'Property manager', help: 'Daily work for the properties you assign' },
   { value: 'LANDLORD', label: 'Landlord', help: 'Sees and manages the properties they own' },
@@ -16,7 +18,7 @@ export function homePath(user) {
 
 /** In production every company has its own address. In development there are no subdomains. */
 export function goHome(user, navigate) {
-  const domain = import.meta.env.VITE_APP_DOMAIN
-  if (domain) window.location.assign(`https://${user.subdomain}.${domain}${homePath(user)}`)
+  const url = otherAddress(user, homePath(user))
+  if (url) window.location.assign(url)
   else navigate(homePath(user), { replace: true })
 }
