@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-page: var(--rn-bg);
+  --color-surface: var(--rn-surface);
+  --color-soft: var(--rn-soft);
+  --color-line: var(--rn-line);
+  --color-ink: var(--rn-text);
+  --color-muted: var(--rn-muted);
+  --color-primary: var(--rn-primary);
+  --color-primary-hover: var(--rn-primary-hover);
+  --color-on-primary: var(--rn-on-primary);
+  --color-brand: var(--rn-brand);
+  --color-brand-deep: var(--rn-brand-deep);
+  --color-on-brand-muted: var(--rn-on-brand-muted);
+  --color-accent: var(--rn-accent);
+  --color-accent-hover: var(--rn-accent-hover);
+  --color-on-accent: var(--rn-on-accent);
+  --color-danger: var(--rn-danger-text);
+  --color-input: var(--rn-input-border);
+  --color-paid: var(--rn-paid-bg);
+  --color-on-paid: var(--rn-paid-text);
+  --color-wait: var(--rn-wait-bg);
+  --color-on-wait: var(--rn-wait-text);
+  --color-late: var(--rn-late-bg);
+  --color-on-late: var(--rn-late-text);
+
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-heading: 'Outfit Variable', system-ui, sans-serif;
+  --radius-control: 10px;
+  --radius-card: 18px;
+  --shadow-card: var(--rn-shadow-card);
+  --shadow-dialog: var(--rn-shadow-dialog);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--rn-bg);
+    color: var(--rn-text);
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: 'Outfit Variable', system-ui, sans-serif;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--rn-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

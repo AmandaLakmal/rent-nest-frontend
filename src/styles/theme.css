@@ -1,0 +1,68 @@
+/* Colours from docs/architecture.md, section 19. */
+:root {
+  color-scheme: light;
+  --rn-bg: #ffffff;
+  --rn-surface: #ffffff;
+  --rn-soft: #e3f1f0;
+  --rn-line: #d5e1e0;
+  --rn-text: #12292b;
+  --rn-muted: #4a6062;
+  --rn-primary: #0b4f55;
+  --rn-primary-hover: #08383c;
+  --rn-on-primary: #ffffff;
+  --rn-brand: #0b4f55;
+  --rn-brand-deep: #08383c;
+  --rn-on-brand-muted: #d5e8e8;
+  --rn-accent: #ffc83d;
+  --rn-accent-hover: #ffd566;
+  --rn-on-accent: #12292b;
+  --rn-danger-text: #a8391a;
+  --rn-input-border: #6f8788;
+  --rn-paid-bg: #d3ece4;
+  --rn-paid-text: #0b4f55;
+  --rn-wait-bg: #fff0c2;
+  --rn-wait-text: #6b4a00;
+  --rn-late-bg: #fbddd2;
+  --rn-late-text: #8a2e12;
+  --rn-focus: #e8623d;
+  --rn-shadow-card: 0 2px 14px rgb(11 79 85 / 0.16);
+  --rn-shadow-dialog: 0 16px 48px rgb(8 56 60 / 0.28);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --rn-bg: #0b1d1f;
+  --rn-surface: #132c2f;
+  --rn-soft: #1b3d40;
+  --rn-line: #29484b;
+  --rn-text: #e9f3f2;
+  --rn-muted: #a3bbbb;
+  --rn-primary: #6ccbc4;
+  --rn-primary-hover: #8cdad4;
+  --rn-on-primary: #08201f;
+  --rn-danger-text: #ff9a7a;
+  --rn-input-border: #6f8e8f;
+  --rn-paid-bg: #1c4a40;
+  --rn-paid-text: #a8e3cf;
+  --rn-wait-bg: #4a3a0c;
+  --rn-wait-text: #ffe08a;
+  --rn-late-bg: #5a2415;
+  --rn-late-text: #ffc9b5;
+  --rn-focus: #ff9a7a;
+  --rn-shadow-card: 0 2px 14px rgb(0 0 0 / 0.4);
+  --rn-shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.6);
+}
+
+/* Focus outline that can be seen on each background. */
+[data-tone='brand'] {
+  --rn-focus: #ffc83d;
+}
+[data-tone='accent'] {
+  --rn-focus: #12292b;
+}
+[data-tone='surface'] {
+  --rn-focus: #e8623d;
+}
+[data-theme='dark'] [data-tone='surface'] {
+  --rn-focus: #ff9a7a;
+}
