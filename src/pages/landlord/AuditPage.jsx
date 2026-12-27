@@ -11,6 +11,8 @@ import { formatRupees } from '../../utils/money'
 const sentences = {
   DEDUCTION_ADDED: (e) => <>took {formatRupees(e.newValue)} from the deposit of <strong className="font-semibold">{e.entityName}</strong></>,
   DEDUCTION_REMOVED: (e) => <>removed a deposit deduction of {formatRupees(e.oldValue)} from <strong className="font-semibold">{e.entityName}</strong></>,
+  PAYMENT_CONFIRMED: (e) => <>confirmed a slip of {formatRupees(e.newValue)} from <strong className="font-semibold">{e.entityName}</strong></>,
+  PAYMENT_REJECTED: (e) => <>rejected a slip of {formatRupees(e.newValue)} from <strong className="font-semibold">{e.entityName}</strong></>,
   RENT_CHANGED: (e) => <>changed the rent of <strong className="font-semibold">{e.entityName}</strong> from {formatRupees(e.oldValue)} to {formatRupees(e.newValue)}</>,
 }
 
@@ -21,7 +23,7 @@ export default function AuditPage() {
     <>
       <PageHeader title="Audit log" text="Important changes to money. Nobody can edit or delete this list." />
       {error ? <ErrorState message={error.message} onRetry={refetch} /> : !data ? <Skeleton /> : data.items.length === 0 ? (
-        <EmptyState title="Nothing recorded yet" text="Rent changes and deposit deductions appear here." />
+        <EmptyState title="Nothing recorded yet" text="Rent changes, checked slips and deposit deductions appear here." />
       ) : (
         <>
           <ol className="divide-y divide-line rounded-card bg-surface shadow-card">

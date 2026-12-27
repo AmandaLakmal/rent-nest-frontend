@@ -66,8 +66,8 @@ test('an enquiry needs a phone or an email', async () => {
 })
 
 test('money and unit facts read naturally', () => {
-  expect(formatRupees(50000)).toBe('Rs. 50,000')
-  expect(formatRupees('7200.50')).toBe('Rs. 7,200.50')
+  expect(formatRupees(50000)).toBe('Rs.\u00a050,000')
+  expect(formatRupees('7200.50')).toBe('Rs.\u00a07,200.50')
   expect(unitFacts({ type: 'ROOM', bedrooms: 1, bathrooms: 0 })).toEqual(['1 bed', 'shared bath'])
   expect(unitFacts({ type: 'SHOP', bedrooms: 0, bathrooms: 1, floorArea: 1450 })).toEqual(['1 washroom', '1,450 sq ft'])
 })

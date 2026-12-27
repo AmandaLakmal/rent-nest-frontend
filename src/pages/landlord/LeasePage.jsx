@@ -2,6 +2,7 @@ import { CalendarX2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { activateLease, deleteLease, removeDeduction, renewLease } from '../../api/leases'
+import BillList from '../../components/domain/BillList'
 import ConditionRecords from '../../components/domain/ConditionRecords'
 import DepositSummary from '../../components/domain/DepositSummary'
 import LeaseStatusBadge from '../../components/domain/LeaseStatusBadge'
@@ -15,7 +16,7 @@ import AppButton from '../../components/ui/AppButton'
 import TextLink from '../../components/ui/TextLink'
 import { useApi } from '../../hooks/useApi'
 import { useToast } from '../../hooks/useToast'
-import { formatDate } from '../../utils/dates'
+import { formatDate, formatMonth, today } from '../../utils/dates'
 import { formatRupees } from '../../utils/money'
 import DeductionDialog from './DeductionDialog'
 import EndLeaseDialog from './EndLeaseDialog'
@@ -34,6 +35,17 @@ function Records({ lease, renewed }) {
   return (
     <Card title="Condition of the unit">
       {error ? <ErrorState message={error.message} onRetry={refetch} /> : !data ? <Skeleton rows={2} /> : <ConditionRecords records={data} footer={footer} />}
+    </Card>
+  )
+}
+
+function Bills({ lease }) {
+  const { data, error, refetch } = useApi(`/api/invoices?leaseId=${lease.id}&size=100`)
+  return (
+    <Card title="Bills">
+      {error ? <ErrorState message={error.message} onRetry={refetch} /> : !data ? <Skeleton rows={2} /> : data.items.length > 0 ? <BillList bills={data.items} path="/landlord/bills" /> : (
+        <p className="text-muted">No bills yet. RentNest makes one every month while the lease is active.</p>
+      )}
     </Card>
   )
 }
@@ -128,12 +140,14 @@ export default function LeasePage() {
         </div>
       </Card>
 
+      {!draft && <Bills key={`${status}${lease.endDate}`} lease={lease} />}
       {!draft && <Records lease={lease} renewed={renewed} />}
       {!draft && <Deposit lease={lease} renewed={renewed} />}
 
       {dialog === 'activate' && (
         <ConfirmDialog title="Activate this lease?" action="Activate lease" onClose={close} onConfirm={async () => { await activateLease(id); close(); toast('The lease is active'); refetch() }}>
           {tenant.fullName} will be able to read it, and {lease.unitName} leaves the public page. After this, the terms cannot be edited.
+          RentNest then makes a bill every month, starting with {formatMonth(lease.startDate > today() ? lease.startDate : today())}.
         </ConfirmDialog>
       )}
       {dialog === 'delete' && (
