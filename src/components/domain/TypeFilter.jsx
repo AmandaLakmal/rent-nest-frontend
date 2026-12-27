@@ -1,6 +1,6 @@
-import { UNIT_TYPES } from '../../data/listingOptions'
+import { TYPE_FILTERS } from '../../utils/units'
 
-const options = [{ value: '', label: 'All' }, ...UNIT_TYPES]
+const options = [{ value: '', label: 'All' }, ...TYPE_FILTERS]
 
 export default function TypeFilter({ value, onChange }) {
   return (

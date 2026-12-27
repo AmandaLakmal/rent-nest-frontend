@@ -6,9 +6,7 @@ import AppButton from '../../components/ui/AppButton'
 import AppDialog from '../../components/ui/AppDialog'
 import { useForm } from '../../hooks/useForm'
 import { ROLES } from '../../utils/roles'
-import { email, required } from '../../utils/rules'
-
-const phone = (v) => (!v || /^\+?[0-9 ]{9,18}$/.test(v) ? undefined : 'Enter a phone number such as 077 123 4567')
+import { email, phone, required } from '../../utils/rules'
 
 /** Invites a new user, or edits `user` when it is given. Mount it only while it is open. */
 export default function UserDialog({ user, isSelf, onClose, onSaved }) {

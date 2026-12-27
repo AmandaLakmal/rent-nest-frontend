@@ -7,6 +7,8 @@ import { STAFF } from './utils/roles'
 // Each page is loaded only when it is opened.
 const page = (load) => async () => ({ Component: (await load()).default })
 const home = page(() => import('./pages/portal/HomePage'))
+const propertyForm = page(() => import('./pages/landlord/PropertyFormPage'))
+const unitForm = page(() => import('./pages/landlord/UnitFormPage'))
 
 const portal = (roles, children) => ({
   element: <RequireRole roles={roles} />,
@@ -21,6 +23,7 @@ export const router = createBrowserRouter([
         element: <PublicLayout />,
         children: [
           { path: '/', lazy: page(() => import('./pages/public/ListingsPage')) },
+          { path: '/listings/:id', lazy: page(() => import('./pages/public/ListingPage')) },
           { path: '/login', lazy: page(() => import('./pages/account/LoginPage')) },
           { path: '/signup', lazy: page(() => import('./pages/account/SignUpPage')) },
           { path: '/accept-invite', lazy: page(() => import('./pages/account/AcceptInvitePage')) },
@@ -29,7 +32,17 @@ export const router = createBrowserRouter([
           { path: '*', lazy: page(() => import('./pages/public/NotFoundPage')) },
         ],
       },
-      portal(STAFF, [{ path: '/landlord', lazy: home }]),
+      portal(STAFF, [
+        { path: '/landlord', lazy: page(() => import('./pages/portal/StaffHomePage')) },
+        { path: '/landlord/properties', lazy: page(() => import('./pages/landlord/PropertiesPage')) },
+        { path: '/landlord/properties/new', lazy: propertyForm },
+        { path: '/landlord/properties/:id', lazy: page(() => import('./pages/landlord/PropertyPage')) },
+        { path: '/landlord/properties/:id/edit', lazy: propertyForm },
+        { path: '/landlord/properties/:propertyId/units/new', lazy: unitForm },
+        { path: '/landlord/properties/units/:unitId', lazy: unitForm },
+        { path: '/landlord/enquiries', lazy: page(() => import('./pages/landlord/EnquiriesPage')) },
+      ]),
+      portal(['COMPANY_ADMIN', 'LANDLORD'], [{ path: '/landlord/audit', lazy: page(() => import('./pages/landlord/AuditPage')) }]),
       portal(['COMPANY_ADMIN'], [{ path: '/landlord/users', lazy: page(() => import('./pages/landlord/UsersPage')) }]),
       portal(['TENANT'], [{ path: '/tenant', lazy: home }]),
       portal(['WORKER'], [{ path: '/worker', lazy: home }]),

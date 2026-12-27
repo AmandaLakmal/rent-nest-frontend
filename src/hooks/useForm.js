@@ -11,6 +11,7 @@ export function useForm(initial, rules = {}) {
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const busy = useRef(false)
+  const leaveAllowed = useRef(false)
 
   const setValue = (name, value) => {
     setValues((v) => ({ ...v, [name]: value }))
@@ -57,5 +58,12 @@ export function useForm(initial, rules = {}) {
     }
   }
 
-  return { values, setValue, field, formError, saving, handleSubmit }
+  const dirty = Object.keys(values).some((name) => values[name] !== initial[name])
+  /** For LeaveGuard. Call allowLeave() before opening another page after saving. */
+  const hasUnsavedChanges = () => dirty && !leaveAllowed.current
+  const allowLeave = () => {
+    leaveAllowed.current = true
+  }
+
+  return { hasUnsavedChanges, allowLeave, values, setValue, field, formError, saving, handleSubmit }
 }

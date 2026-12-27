@@ -2,9 +2,9 @@ import { motion } from 'motion/react'
 import street from '../../assets/illustrations/street.svg'
 import SelectField from '../../components/form/SelectField'
 import { buttonClass } from '../../components/ui/buttonStyles'
-import { AREAS, MAX_RENTS } from '../../data/listingOptions'
+import { MAX_RENTS } from '../../hooks/useListingFilters'
 
-export default function ListingsHero({ filters, setFilter }) {
+export default function ListingsHero({ filters, setFilter, areas }) {
   return (
     <section data-tone="brand" className="bg-brand text-white">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-x-12 gap-y-7 px-4 pt-8 pb-7 sm:px-6 lg:pt-11">
@@ -23,8 +23,12 @@ export default function ListingsHero({ filters, setFilter }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.08 }}
         >
-          <SelectField label="Area" emptyLabel="Any area" options={AREAS} value={filters.area} onChange={(v) => setFilter('area', v)} />
-          <SelectField label="Monthly rent" emptyLabel="Any price" options={MAX_RENTS} value={filters.maxRent} onChange={(v) => setFilter('maxRent', v)} />
+          <div className="min-w-0 flex-1 basis-36">
+            <SelectField label="Area" emptyLabel="Any area" options={areas.map((a) => ({ value: a, label: a }))} value={filters.area} onChange={(v) => setFilter('area', v)} />
+          </div>
+          <div className="min-w-0 flex-1 basis-36">
+            <SelectField label="Monthly rent" emptyLabel="Any price" options={MAX_RENTS} value={filters.maxRent} onChange={(v) => setFilter('maxRent', v)} />
+          </div>
           <a href="#homes" className={buttonClass('primary', 'h-12 flex-1 basis-28 px-3 whitespace-nowrap')}>See homes</a>
         </motion.div>
       </div>

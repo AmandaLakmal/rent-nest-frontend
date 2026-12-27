@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { useSearchParams } from 'react-router'
-import { AREAS, MAX_RENTS, UNIT_TYPES } from '../data/listingOptions'
+import { TYPE_FILTERS } from '../utils/units'
+
+export const MAX_RENTS = [25000, 50000, 100000].map((n) => ({ value: String(n), label: `Up to Rs. ${n.toLocaleString('en-LK')}` }))
 
 const allowed = (options, value) => (options.some((o) => o.value === value) ? value : '')
 
@@ -8,8 +10,8 @@ const allowed = (options, value) => (options.some((o) => o.value === value) ? va
 export function useListingFilters() {
   const [params, setParams] = useSearchParams()
   const filters = {
-    type: allowed(UNIT_TYPES, params.get('type')),
-    area: allowed(AREAS, params.get('area')),
+    type: allowed(TYPE_FILTERS, params.get('type')),
+    area: params.get('area') ?? '',
     maxRent: allowed(MAX_RENTS, params.get('maxRent')),
   }
 
@@ -20,6 +22,7 @@ export function useListingFilters() {
           const next = new URLSearchParams(current)
           if (value) next.set(name, value)
           else next.delete(name)
+          next.delete('page')
           return next
         },
         { replace: true, preventScrollReset: true },

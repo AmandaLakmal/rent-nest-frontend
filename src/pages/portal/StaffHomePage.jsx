@@ -1,0 +1,45 @@
+import { Building2, ChevronRight, MessageSquareText } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import EmptyState from '../../components/feedback/EmptyState'
+import ErrorState from '../../components/feedback/ErrorState'
+import Skeleton from '../../components/feedback/Skeleton'
+import PageHeader from '../../components/layout/PageHeader'
+import { useApi } from '../../hooks/useApi'
+import { useAuth } from '../../hooks/useAuth'
+import { formatDate } from '../../utils/dates'
+
+/** Rent, repairs and income join this page when those features are built. */
+export default function StaffHomePage() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const properties = useApi('/api/properties?size=1')
+  const enquiries = useApi('/api/enquiries?status=NEW&size=1')
+  const error = properties.error ?? enquiries.error
+  const cards = properties.data && enquiries.data && [
+    { to: '/landlord/enquiries', Icon: MessageSquareText, number: enquiries.data.totalItems, label: enquiries.data.totalItems === 1 ? 'New enquiry' : 'New enquiries' },
+    { to: '/landlord/properties', Icon: Building2, number: properties.data.totalItems, label: properties.data.totalItems === 1 ? 'Property' : 'Properties' },
+  ]
+  return (
+    <>
+      <PageHeader title={`Hello, ${user.fullName.split(' ')[0]}`} text={formatDate(new Date())} />
+      {error ? <ErrorState message={error.message} onRetry={() => { properties.refetch(); enquiries.refetch() }} /> : !cards ? <Skeleton rows={2} /> : properties.data.totalItems === 0 ? (
+        <EmptyState title="Start with your first property" text="Add a property, then the units you rent out. Available units appear on the public page." actionLabel="Add a property" onAction={() => navigate('/landlord/properties/new')} />
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {cards.map(({ to, Icon, number, label }) => (
+            <li key={to}>
+              <Link to={to} className="flex items-center gap-4 rounded-card bg-surface p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-dialog">
+                <span className="grid size-14 place-items-center rounded-control bg-soft text-primary"><Icon size={28} aria-hidden="true" /></span>
+                <span className="flex-1">
+                  <span className="block font-heading text-4xl font-semibold">{number}</span>
+                  <span className="text-muted">{label}</span>
+                </span>
+                <ChevronRight size={20} className="text-muted" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}

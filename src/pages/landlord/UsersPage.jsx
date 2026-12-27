@@ -1,16 +1,16 @@
 import { UserPlus } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { resendInvite, updateUser, usersPath } from '../../api/users'
+import ConfirmDialog from '../../components/feedback/ConfirmDialog'
 import ErrorState from '../../components/feedback/ErrorState'
 import Skeleton from '../../components/feedback/Skeleton'
-import FormError from '../../components/form/FormError'
+import PageHeader from '../../components/layout/PageHeader'
+import Pagination from '../../components/navigation/Pagination'
 import AppButton from '../../components/ui/AppButton'
-import AppDialog from '../../components/ui/AppDialog'
 import StatusBadge from '../../components/ui/StatusBadge'
 import { useApi } from '../../hooks/useApi'
 import { useAuth } from '../../hooks/useAuth'
-import { useForm } from '../../hooks/useForm'
+import { usePageParam } from '../../hooks/usePageParam'
 import { useToast } from '../../hooks/useToast'
 import { roleLabel } from '../../utils/roles'
 import UserDialog from './UserDialog'
@@ -19,28 +19,6 @@ const statuses = {
   ACTIVE: ['good', 'Active'],
   INVITED: ['waiting', 'Invited'],
   INACTIVE: ['off', 'Inactive'],
-}
-
-/** Asks before a change to somebody's access, and says exactly what will happen. */
-function AccessDialog({ user, onClose, onSaved }) {
-  const removing = user.status !== 'INACTIVE'
-  const form = useForm({})
-  const submit = form.handleSubmit(async () => {
-    await updateUser(user.id, { fullName: user.fullName, phone: user.phone, role: user.role, active: !removing })
-    onSaved(removing ? `${user.fullName} can no longer log in` : `${user.fullName} can log in again`)
-  })
-  return (
-    <AppDialog open onClose={onClose} title={removing ? `Deactivate ${user.fullName}?` : `Activate ${user.fullName}?`}>
-      <form onSubmit={submit} className="space-y-5">
-        <p>{removing ? 'They will be logged out now and cannot log in. Their records are kept, and you can activate them again.' : 'They will be able to log in again.'}</p>
-        <FormError>{form.formError}</FormError>
-        <div className="flex flex-wrap justify-end gap-3">
-          <AppButton variant="soft" onClick={onClose}>Cancel</AppButton>
-          <AppButton type="submit" loading={form.saving}>{removing ? 'Deactivate' : 'Activate'}</AppButton>
-        </div>
-      </form>
-    </AppDialog>
-  )
 }
 
 function UserRow({ user, isSelf, onEdit, onAccess, onResend }) {
@@ -71,11 +49,11 @@ function UserRow({ user, isSelf, onEdit, onAccess, onResend }) {
 export default function UsersPage() {
   const { user: me } = useAuth()
   const toast = useToast()
-  const [params, setParams] = useSearchParams()
-  const page = Math.max(0, Number.parseInt(params.get('page') ?? '0', 10) || 0)
+  const page = usePageParam()
   const { data, error, refetch } = useApi(usersPath(page))
   const [dialog, setDialog] = useState(null) // { kind: 'form' | 'access', user }
   const close = () => setDialog(null)
+  const removing = dialog?.user?.status !== 'INACTIVE'
   const saved = (message) => {
     close()
     toast(message)
@@ -86,17 +64,16 @@ export default function UsersPage() {
 
   return (
     <>
-      <title>Users | RentNest</title>
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[34px]">Users</h1>
-          <p className="mt-1.5 text-muted">Everyone who can log in to {me.companyName}.</p>
-        </div>
-        <AppButton className="w-full sm:w-auto" onClick={() => setDialog({ kind: 'form' })}>
-          <UserPlus size={20} aria-hidden="true" />
-          Invite a user
-        </AppButton>
-      </div>
+      <PageHeader
+        title="Users"
+        text={`Everyone who can log in to ${me.companyName}.`}
+        action={
+          <AppButton className="w-full sm:w-auto" onClick={() => setDialog({ kind: 'form' })}>
+            <UserPlus size={20} aria-hidden="true" />
+            Invite a user
+          </AppButton>
+        }
+      />
 
       {error ? <ErrorState message={error.message} onRetry={refetch} /> : !data ? <Skeleton /> : (
         <>
@@ -112,18 +89,27 @@ export default function UsersPage() {
               />
             ))}
           </ul>
-          {data.totalPages > 1 && (
-            <nav aria-label="Pages" className="mt-5 flex items-center justify-center gap-4">
-              <AppButton variant="soft" disabled={page === 0} onClick={() => setParams({ page: page - 1 })}>Previous</AppButton>
-              <span>Page {page + 1} of {data.totalPages}</span>
-              <AppButton variant="soft" disabled={page + 1 >= data.totalPages} onClick={() => setParams({ page: page + 1 })}>Next</AppButton>
-            </nav>
-          )}
+          <Pagination data={data} />
         </>
       )}
 
       {dialog?.kind === 'form' && <UserDialog user={dialog.user} isSelf={dialog.user?.id === me.id} onClose={close} onSaved={saved} />}
-      {dialog?.kind === 'access' && <AccessDialog user={dialog.user} onClose={close} onSaved={saved} />}
+      {dialog?.kind === 'access' && (
+        <ConfirmDialog
+          title={`${removing ? 'Deactivate' : 'Activate'} ${dialog.user.fullName}?`}
+          action={removing ? 'Deactivate' : 'Activate'}
+          onClose={close}
+          onConfirm={async () => {
+            const { id, fullName, phone, role } = dialog.user
+            await updateUser(id, { fullName, phone, role, active: !removing })
+            saved(removing ? `${fullName} can no longer log in` : `${fullName} can log in again`)
+          }}
+        >
+          {removing
+            ? 'They will be logged out now and cannot log in. Their records are kept, and you can activate them again.'
+            : 'They will be able to log in again.'}
+        </ConfirmDialog>
+      )}
     </>
   )
 }

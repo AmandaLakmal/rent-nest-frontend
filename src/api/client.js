@@ -19,12 +19,13 @@ async function csrfToken() {
 }
 
 async function request(method, path, { body, signal } = {}) {
+  const isFile = body instanceof FormData
   const headers = {}
   let response
   try {
     if (method !== 'GET') headers['X-XSRF-TOKEN'] = await csrfToken()
-    if (body !== undefined) headers['Content-Type'] = 'application/json'
-    response = await fetch(path, { method, headers, signal, body: body === undefined ? undefined : JSON.stringify(body) })
+    if (body !== undefined && !isFile) headers['Content-Type'] = 'application/json'
+    response = await fetch(path, { method, headers, signal, body: body === undefined || isFile ? body : JSON.stringify(body) })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new ApiError(0, 'RentNest cannot be reached. Check your connection and try again')
@@ -39,3 +40,10 @@ async function request(method, path, { body, signal } = {}) {
 export const apiGet = (path, options) => request('GET', path, options)
 export const apiPost = (path, body) => request('POST', path, { body })
 export const apiPut = (path, body) => request('PUT', path, { body })
+export const apiDelete = (path) => request('DELETE', path)
+
+export function apiUpload(path, file) {
+  const body = new FormData()
+  body.append('file', file, file.name ?? 'photo.jpg')
+  return request('POST', path, { body })
+}
