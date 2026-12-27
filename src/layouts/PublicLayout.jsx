@@ -4,12 +4,12 @@ import LeaveTo from '../components/navigation/LeaveTo'
 import PublicHeader from '../components/navigation/PublicHeader'
 import { companyInAddress, mainUrl } from '../utils/address'
 
-const isListings = (path) => path === '/' || path === '/signup' || path.startsWith('/listings/')
+const isMainSite = (path) => ['/', '/signup', '/privacy', '/terms'].includes(path) || path.startsWith('/listings/')
 
 export default function PublicLayout() {
   const { pathname, search, hash } = useLocation()
-  // A company address has the login page and the portal. Listings and sign-up are on the main site.
-  if (companyInAddress() && isListings(pathname)) {
+  // A company address has the login page and the portal. Listings, sign-up and the policies are on the main site.
+  if (companyInAddress() && isMainSite(pathname)) {
     return pathname === '/' && !search && !hash ? <Navigate to="/login" replace /> : <LeaveTo url={mainUrl(pathname + search + hash)} />
   }
   return (
