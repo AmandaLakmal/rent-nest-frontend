@@ -1,4 +1,4 @@
-import { Building2, ChevronRight, FileText, MessageSquareText, ReceiptText, TriangleAlert } from 'lucide-react'
+import { Building2, ChevronRight, FileText, MessageSquareText, ReceiptText, TriangleAlert, Wrench } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import EmptyState from '../../components/feedback/EmptyState'
 import ErrorState from '../../components/feedback/ErrorState'
@@ -7,8 +7,9 @@ import PageHeader from '../../components/layout/PageHeader'
 import { useApi } from '../../hooks/useApi'
 import { useAuth } from '../../hooks/useAuth'
 import { formatDate } from '../../utils/dates'
+import EndingLeases from './EndingLeases'
 
-/** Repairs and income join this page when those features are built. */
+/** Income joins this page when reports are built. */
 export default function StaffHomePage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -17,11 +18,14 @@ export default function StaffHomePage() {
   const leases = useApi('/api/leases?status=ACTIVE&size=1')
   const slips = useApi('/api/payments?status=PENDING&size=1')
   const bills = useApi('/api/invoices/summary')
-  const all = [properties, enquiries, leases, slips, bills]
+  const repairs = useApi('/api/maintenance?filter=OPEN&size=1')
+  const ending = useApi('/api/leases/ending', { keepPrevious: true })
+  const all = [properties, enquiries, leases, slips, bills, repairs, ending]
   const error = all.find((a) => a.error)?.error
   const cards = all.every((a) => a.data) && [
     { to: '/landlord/payments', Icon: ReceiptText, number: slips.data.totalItems, label: slips.data.totalItems === 1 ? 'Slip to check' : 'Slips to check' },
     { to: '/landlord/payments?bills=LATE', Icon: TriangleAlert, number: bills.data.lateBills, label: bills.data.lateBills === 1 ? 'Late bill' : 'Late bills' },
+    { to: '/landlord/repairs', Icon: Wrench, number: repairs.data.totalItems, label: repairs.data.totalItems === 1 ? 'Open repair' : 'Open repairs' },
     { to: '/landlord/enquiries', Icon: MessageSquareText, number: enquiries.data.totalItems, label: enquiries.data.totalItems === 1 ? 'New enquiry' : 'New enquiries' },
     { to: '/landlord/leases?status=ACTIVE', Icon: FileText, number: leases.data.totalItems, label: leases.data.totalItems === 1 ? 'Active lease' : 'Active leases' },
     { to: '/landlord/properties', Icon: Building2, number: properties.data.totalItems, label: properties.data.totalItems === 1 ? 'Property' : 'Properties' },
@@ -32,6 +36,8 @@ export default function StaffHomePage() {
       {error ? <ErrorState message={error.message} onRetry={() => all.forEach((a) => a.refetch())} /> : !cards ? <Skeleton rows={2} /> : properties.data.totalItems === 0 ? (
         <EmptyState title="Start with your first property" text="Add a property, then the units you rent out. Available units appear on the public page." actionLabel="Add a property" onAction={() => navigate('/landlord/properties/new')} />
       ) : (
+        <>
+        <EndingLeases leases={ending.data} onChanged={ending.refetch} />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map(({ to, Icon, number, label }) => (
             <li key={to}>
@@ -46,6 +52,7 @@ export default function StaffHomePage() {
             </li>
           ))}
         </ul>
+        </>
       )}
     </>
   )

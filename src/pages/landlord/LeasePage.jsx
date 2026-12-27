@@ -1,7 +1,7 @@
-import { CalendarX2, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { CalendarX2, Megaphone, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { activateLease, deleteLease, removeDeduction, renewLease } from '../../api/leases'
+import { activateLease, deleteLease, planRelist, removeDeduction, renewLease } from '../../api/leases'
 import BillList from '../../components/domain/BillList'
 import ConditionRecords from '../../components/domain/ConditionRecords'
 import DepositSummary from '../../components/domain/DepositSummary'
@@ -116,6 +116,7 @@ export default function LeasePage() {
         <LeaseStatusBadge status={status} endingOn={endingEarly && lease.endDate} />
         {draft && <span className="text-muted">The tenant cannot see this until you activate it.</span>}
         {status === 'ACTIVE' && !lease.started && <span className="text-muted">Starts on {formatDate(lease.startDate)}</span>}
+        {status === 'ACTIVE' && lease.relist && !nextLeaseId && <span className="text-muted">The unit is listed again after {formatDate(lease.endDate)}</span>}
         {terminationReason && <span className="break-words">Reason: {terminationReason}</span>}
         {nextLeaseId && <TextLink to={`/landlord/leases/${nextLeaseId}`}>{renewed ? 'Open the new lease' : 'Open the renewal draft'}</TextLink>}
         {lease.renewedFromId && <TextLink to={`/landlord/leases/${lease.renewedFromId}`}>Open the earlier lease</TextLink>}
@@ -131,6 +132,12 @@ export default function LeasePage() {
         <div className="-mx-3 mt-3 flex flex-wrap">
           {draft && <button type="button" className={quiet} onClick={() => navigate(`/landlord/leases/${id}/edit`)}><Pencil size={18} aria-hidden="true" />Edit draft</button>}
           {draft && <button type="button" className={quiet} onClick={() => setDialog('delete')}><Trash2 size={18} aria-hidden="true" />Delete draft</button>}
+          {status === 'ACTIVE' && !renewed && (
+            <button type="button" className={quiet} onClick={() => setDialog('relist')}>
+              <Megaphone size={18} aria-hidden="true" />
+              {lease.relist ? 'Do not list the unit again' : 'List the unit again when it ends'}
+            </button>
+          )}
           {status === 'ACTIVE' && !renewed && (
             <button type="button" className={quiet} onClick={() => setDialog('end')}>
               <CalendarX2 size={18} aria-hidden="true" />
@@ -158,6 +165,17 @@ export default function LeasePage() {
       {dialog === 'renew' && (
         <ConfirmDialog title="Renew this lease?" action="Create the draft" onClose={close} onConfirm={async () => { const next = await renewLease(id); toast('Check the dates and the rent, then save'); navigate(`/landlord/leases/${next.id}/edit`) }}>
           This creates a draft that starts the day after {formatDate(lease.endDate)}, with the same terms. You can change them before you activate it.
+        </ConfirmDialog>
+      )}
+      {dialog === 'relist' && (
+        <ConfirmDialog
+          title={lease.relist ? 'Stop the new listing?' : 'List this unit again?'}
+          action={lease.relist ? 'Do not list it' : 'List it again'}
+          onClose={close}
+          onConfirm={async () => { await planRelist(id, !lease.relist); close(); toast(lease.relist ? 'The unit stays private when the lease ends' : 'The unit is listed when the lease ends'); refetch() }}
+        >
+          {lease.relist ? `${lease.unitName} will stay off the public page when this lease ends on ${formatDate(lease.endDate)}.`
+            : `The day after ${formatDate(lease.endDate)}, ${lease.unitName} appears on the public page by itself. Nothing changes for the tenant.`}
         </ConfirmDialog>
       )}
       {dialog === 'end' && <EndLeaseDialog lease={lease} onClose={close} onSaved={(message) => { close(); toast(message); refetch() }} />}

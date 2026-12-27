@@ -15,3 +15,4 @@ export const acknowledgeRecord = (id, values) => apiPost(`/api/inspections/${id}
 
 export const addDeduction = (leaseId, { file, ...values }) => apiUpload(`/api/leases/${leaseId}/deductions`, file, values)
 export const removeDeduction = (id) => apiDelete(`/api/deductions/${id}`)
+export const planRelist = (id, relist) => apiPut(`/api/leases/${id}/relist`, { relist })

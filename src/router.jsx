@@ -7,7 +7,8 @@ import { STAFF } from './utils/roles'
 // Each page is loaded only when it is opened.
 const page = (load) => async () => ({ Component: (await load()).default })
 const bill = page(() => import('./pages/bills/BillPage'))
-const home = page(() => import('./pages/portal/HomePage'))
+const repair = page(() => import('./pages/repairs/RepairPage'))
+const reportRepair = page(() => import('./pages/repairs/ReportRepairPage'))
 const propertyForm = page(() => import('./pages/landlord/PropertyFormPage'))
 const leaseForm = page(() => import('./pages/landlord/LeaseFormPage'))
 const unitForm = page(() => import('./pages/landlord/UnitFormPage'))
@@ -50,6 +51,11 @@ export const router = createBrowserRouter([
         { path: '/landlord/payments', lazy: page(() => import('./pages/landlord/PaymentsPage')) },
         { path: '/landlord/payments/:id', lazy: page(() => import('./pages/landlord/PaymentPage')) },
         { path: '/landlord/bills/:id', lazy: bill },
+        { path: '/landlord/repairs', lazy: page(() => import('./pages/landlord/RepairsPage')) },
+        { path: '/landlord/repairs/new', lazy: reportRepair },
+        { path: '/landlord/repairs/:id', lazy: repair },
+        { path: '/landlord/utilities', lazy: page(() => import('./pages/landlord/SharedBillsPage')) },
+        { path: '/landlord/utilities/new', lazy: page(() => import('./pages/landlord/ShareBillPage')) },
         { path: '/landlord/enquiries', lazy: page(() => import('./pages/landlord/EnquiriesPage')) },
       ]),
       portal(['COMPANY_ADMIN', 'LANDLORD'], [{ path: '/landlord/audit', lazy: page(() => import('./pages/landlord/AuditPage')) }]),
@@ -57,8 +63,13 @@ export const router = createBrowserRouter([
       portal(['TENANT'], [
         { path: '/tenant', lazy: page(() => import('./pages/tenant/TenantHomePage')) },
         { path: '/tenant/bills/:id', lazy: bill },
+        { path: '/tenant/repairs/new', lazy: reportRepair },
+        { path: '/tenant/repairs/:id', lazy: repair },
       ]),
-      portal(['WORKER'], [{ path: '/worker', lazy: home }]),
+      portal(['WORKER'], [
+        { path: '/worker', lazy: page(() => import('./pages/worker/WorkerHomePage')) },
+        { path: '/worker/jobs/:id', lazy: repair },
+      ]),
     ],
   },
 ])
