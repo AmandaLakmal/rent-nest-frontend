@@ -32,6 +32,8 @@ export const router = createBrowserRouter([
           { path: '/accept-invite', lazy: page(() => import('./pages/account/AcceptInvitePage')) },
           { path: '/forgot-password', lazy: page(() => import('./pages/account/ForgotPasswordPage')) },
           { path: '/reset-password', lazy: page(() => import('./pages/account/ResetPasswordPage')) },
+          { path: '/privacy', lazy: page(() => import('./pages/public/PrivacyPage')) },
+          { path: '/terms', lazy: page(() => import('./pages/public/TermsPage')) },
           { path: '*', lazy: page(() => import('./pages/public/NotFoundPage')) },
         ],
       },
