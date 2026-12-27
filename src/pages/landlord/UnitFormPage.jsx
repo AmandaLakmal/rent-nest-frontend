@@ -117,6 +117,7 @@ export default function UnitFormPage() {
         title={unitId ? unit?.name ?? 'Unit' : 'Add a unit'}
         back={parent ? { to: `/landlord/properties/${parent}`, label: 'Back to the property' } : { to: '/landlord/properties', label: 'All properties' }}
         onHelp={unitId ? undefined : showTour}
+        action={unit && unit.status !== 'OCCUPIED' && <AppButton variant="soft" to={`/landlord/leases/new?unit=${unit.id}`}>Create a lease</AppButton>}
       />
       {error ? <ErrorState message={error.message} onRetry={refetch} /> : unitId && !unit ? <Skeleton /> : (
         <>

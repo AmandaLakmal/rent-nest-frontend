@@ -42,8 +42,10 @@ export const apiPost = (path, body) => request('POST', path, { body })
 export const apiPut = (path, body) => request('PUT', path, { body })
 export const apiDelete = (path) => request('DELETE', path)
 
-export function apiUpload(path, file) {
+/** Sends a form. The file can be left out, and `fields` adds text values. */
+export function apiUpload(path, file, fields = {}) {
   const body = new FormData()
-  body.append('file', file, file.name ?? 'photo.jpg')
+  if (file) body.append('file', file, file.name ?? 'photo.jpg')
+  for (const [name, value] of Object.entries(fields)) body.append(name, value)
   return request('POST', path, { body })
 }

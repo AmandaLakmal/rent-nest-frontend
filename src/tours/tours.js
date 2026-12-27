@@ -6,6 +6,13 @@ export const tours = {
     ['property-landlord', 'Landlord', 'Choose who owns this property. They will see it when they log in.'],
     ['save', 'Save', 'Save the property first. Next you add the units you rent out.'],
   ],
+  'create-lease': [
+    ['lease-who', 'Tenant and unit', 'Choose who rents which unit. The rent of the unit is filled in for you.'],
+    ['lease-dates', 'Dates', 'Choose the first day. The last day is set to one year, and you can change it.'],
+    ['lease-money', 'Money', 'Enter the deposit, the day rent is due, and a late fee if you use one.'],
+    ['lease-clauses', 'Clauses', 'Write the rules of the agreement. The tenant can read every clause.'],
+    ['save', 'Save, then activate', 'Saving makes a draft that only staff can see. Check it, then activate it.'],
+  ],
   'add-unit': [
     ['unit-basics', 'The unit', 'A unit is one place you rent out, such as an annexe, a flat or a room.'],
     ['unit-rent', 'Rent', 'Enter the rent for one month. Every later change is kept in the audit log.'],
