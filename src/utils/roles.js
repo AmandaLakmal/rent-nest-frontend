@@ -8,10 +8,12 @@ export const ROLES = [
   { value: 'COMPANY_ADMIN', label: 'Admin', help: 'Can do everything, including managing users' },
 ]
 
-export const roleLabel = (role) => ROLES.find((r) => r.value === role)?.label ?? role
+// Not in ROLES, because a company cannot give it to anybody.
+export const roleLabel = (role) => role === 'SYSTEM_OWNER' ? 'System owner' : ROLES.find((r) => r.value === role)?.label ?? role
 export const STAFF = ['COMPANY_ADMIN', 'PROPERTY_MANAGER', 'LANDLORD']
 
 export function homePath(user) {
+  if (user.role === 'SYSTEM_OWNER') return '/owner'
   if (user.role === 'TENANT') return '/tenant'
   return user.role === 'WORKER' ? '/worker' : '/landlord'
 }

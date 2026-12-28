@@ -17,6 +17,8 @@ test('a user is sent to the address of their own company', () => {
   expect(companyInAddress('rentnest.lk')).toBeNull()
   expect(companyInAddress('abc-rentnest.lk')).toBeNull()
   expect(new URL(otherAddress({ subdomain: 'abc' }, '/landlord/leases?page=2')).hostname).toBe('abc.rentnest.lk')
+  // The system owner belongs to no company. The tests run on localhost, which is not a company address.
+  expect(otherAddress({ subdomain: 'admin' }, '/owner')).toBeNull()
   expect(new URL(mainUrl('/signup')).hostname).toBe('listings.rentnest.lk')
 })
 
