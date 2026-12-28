@@ -2,7 +2,7 @@ import { motion } from 'motion/react'
 import street from '../../assets/illustrations/street.svg'
 import SelectField from '../../components/form/SelectField'
 import { buttonClass } from '../../components/ui/buttonStyles'
-import { MAX_RENTS } from '../../hooks/useListingFilters'
+import { from, RENTS, upTo } from '../../hooks/useListingFilters'
 
 export default function ListingsHero({ filters, setFilter, districts, areas }) {
   return (
@@ -30,9 +30,12 @@ export default function ListingsHero({ filters, setFilter, districts, areas }) {
             <SelectField label="Area" emptyLabel="Any area" options={areas.map((a) => ({ value: a, label: a }))} value={filters.area} onChange={(v) => setFilter('area', v)} />
           </div>
           <div className="min-w-0">
-            <SelectField label="Monthly rent" emptyLabel="Any price" options={MAX_RENTS} value={filters.maxRent} onChange={(v) => setFilter('maxRent', v)} />
+            <SelectField label="Lowest rent" emptyLabel="Any" options={upTo(RENTS, filters.maxRent)} value={filters.minRent} onChange={(v) => setFilter('minRent', v)} />
           </div>
-          <a href="#homes" className={buttonClass('primary', 'h-12 px-3 whitespace-nowrap')}>See homes</a>
+          <div className="min-w-0">
+            <SelectField label="Highest rent" emptyLabel="Any" options={from(RENTS, filters.minRent)} value={filters.maxRent} onChange={(v) => setFilter('maxRent', v)} />
+          </div>
+          <a href="#homes" className={buttonClass('primary', 'col-span-2 h-12 px-3 whitespace-nowrap')}>See homes</a>
         </motion.div>
       </div>
       <img

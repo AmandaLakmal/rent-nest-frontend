@@ -18,6 +18,15 @@ export const typeLabel = (type) => types[type].label
 /** Shown when a unit has no photo yet. */
 export const typeImage = (type) => types[type].image
 
+const features = {
+  FURNISHED: 'Furnished',
+  PARKING: 'Parking',
+  AIR_CONDITIONING: 'Air conditioning',
+  HOT_WATER: 'Hot water',
+  PETS_ALLOWED: 'Pets allowed',
+}
+export const FEATURE_OPTIONS = Object.entries(features).map(([value, label]) => ({ value, label }))
+
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /** Short facts such as ["1 bed", "shared bath", "450 sq ft"]. */

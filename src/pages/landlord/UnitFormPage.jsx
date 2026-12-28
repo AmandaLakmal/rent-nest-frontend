@@ -6,6 +6,7 @@ import ConfirmDialog from '../../components/feedback/ConfirmDialog'
 import ErrorState from '../../components/feedback/ErrorState'
 import Skeleton from '../../components/feedback/Skeleton'
 import FormError from '../../components/form/FormError'
+import CheckGroup from '../../components/form/CheckGroup'
 import LeaveGuard from '../../components/form/LeaveGuard'
 import MoneyField from '../../components/form/MoneyField'
 import SelectField from '../../components/form/SelectField'
@@ -18,7 +19,7 @@ import { useForm } from '../../hooks/useForm'
 import { useToast } from '../../hooks/useToast'
 import { useTour } from '../../hooks/useTour'
 import { money, optional, required, wholeNumber } from '../../utils/rules'
-import { TYPE_OPTIONS } from '../../utils/units'
+import { FEATURE_OPTIONS, TYPE_OPTIONS } from '../../utils/units'
 import UnitPhotos from './UnitPhotos'
 
 const rules = {
@@ -41,6 +42,7 @@ function UnitForm({ unit, propertyId }) {
       bedrooms: unit ? text(unit.bedrooms) : '1',
       bathrooms: unit ? text(unit.bathrooms) : '1',
       floorArea: text(unit?.floorArea),
+      features: (unit?.features ?? []).join(','),
       monthlyRent: text(unit?.monthlyRent),
       status: unit?.status ?? 'AVAILABLE',
       listingTitle: text(unit?.listingTitle),
@@ -54,7 +56,7 @@ function UnitForm({ unit, propertyId }) {
     : [{ value: 'AVAILABLE', label: 'Available: show it to visitors' }, { value: 'UNLISTED', label: 'Not listed: keep it private' }]
 
   const submit = form.handleSubmit(async (v) => {
-    const body = { ...v, bedrooms: Number(v.bedrooms), bathrooms: Number(v.bathrooms), floorArea: v.floorArea ? Number(v.floorArea) : null, monthlyRent: v.monthlyRent }
+    const body = { ...v, bedrooms: Number(v.bedrooms), bathrooms: Number(v.bathrooms), floorArea: v.floorArea ? Number(v.floorArea) : null, features: v.features ? v.features.split(',') : [], monthlyRent: v.monthlyRent }
     if (unit) {
       await updateUnit(unit.id, body)
       form.allowLeave()
@@ -83,6 +85,7 @@ function UnitForm({ unit, propertyId }) {
           <TextField label="Bathrooms" hint="0 if shared" inputMode="numeric" {...form.field('bathrooms')} />
           <TextField label="Size, sq ft" optional inputMode="numeric" {...form.field('floorArea')} />
         </div>
+        <CheckGroup label="What it has" options={FEATURE_OPTIONS} value={form.values.features.split(',')} onChange={(v) => form.setValue('features', v.join(','))} />
       </section>
       <section data-tour="unit-rent">
         <h2 className="mb-5 text-xl">Rent</h2>
