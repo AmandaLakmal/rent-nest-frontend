@@ -13,13 +13,13 @@ import { useAuth } from '../../hooks/useAuth'
 import { useForm } from '../../hooks/useForm'
 import { useToast } from '../../hooks/useToast'
 import { useTour } from '../../hooks/useTour'
+import { DISTRICT_OPTIONS, townsIn } from '../../utils/districts'
 import { required } from '../../utils/rules'
-
-const AREAS = ['Battaramulla', 'Colombo 3', 'Colombo 4', 'Colombo 5', 'Colombo 6', 'Colombo 7', 'Dehiwala', 'Kaduwela', 'Kotte', 'Maharagama', 'Malabe', 'Moratuwa', 'Mount Lavinia', 'Nugegoda', 'Piliyandala', 'Rajagiriya']
 
 const rules = {
   name: required('Enter a name for the property'),
   address: required('Enter the address'),
+  district: required('Choose the district'),
   area: required('Enter the area, such as Nugegoda'),
   landlordId: required('Choose the landlord'),
 }
@@ -30,7 +30,7 @@ function PropertyForm({ property, landlords }) {
   const toast = useToast()
   const only = landlords.length === 1 ? String(landlords[0].id) : ''
   const form = useForm(
-    { name: property?.name ?? '', address: property?.address ?? '', area: property?.area ?? '', landlordId: property ? String(property.landlord.id) : only },
+    { name: property?.name ?? '', address: property?.address ?? '', district: property?.district ?? '', area: property?.area ?? '', landlordId: property ? String(property.landlord.id) : only },
     rules,
   )
   const back = property ? `/landlord/properties/${property.id}` : '/landlord/properties'
@@ -54,9 +54,10 @@ function PropertyForm({ property, landlords }) {
         <TextField label="Property name" hint="For your own use, such as Lake House." {...form.field('name')} />
         <TextField label="Address" hint="Private. Visitors never see it." autoComplete="off" {...form.field('address')} />
       </div>
-      <div data-tour="property-area">
-        <TextField label="Area" hint="Shown to visitors, such as Nugegoda." list="areas" {...form.field('area')} />
-        <datalist id="areas">{AREAS.map((a) => <option key={a} value={a} />)}</datalist>
+      <div data-tour="property-area" className="space-y-5">
+        <SelectField label="District" emptyLabel="Choose the district" options={DISTRICT_OPTIONS} {...form.field('district')} />
+        <TextField label="Town or area" hint="Shown to visitors, such as Nugegoda. You can type any place." list="areas" {...form.field('area')} />
+        <datalist id="areas">{townsIn(form.values.district).map((a) => <option key={a} value={a} />)}</datalist>
       </div>
       <div data-tour="property-landlord">
         <SelectField

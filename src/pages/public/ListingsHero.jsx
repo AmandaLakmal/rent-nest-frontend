@@ -4,13 +4,13 @@ import SelectField from '../../components/form/SelectField'
 import { buttonClass } from '../../components/ui/buttonStyles'
 import { MAX_RENTS } from '../../hooks/useListingFilters'
 
-export default function ListingsHero({ filters, setFilter, areas }) {
+export default function ListingsHero({ filters, setFilter, districts, areas }) {
   return (
     <section data-tone="brand" className="bg-brand text-white">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-end justify-between gap-x-12 gap-y-7 px-4 pt-8 pb-7 sm:px-6 lg:pt-11">
         <motion.div className="min-w-0 flex-1 basis-80 lg:basis-[420px]" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-[clamp(38px,5vw,60px)] leading-[1.05] tracking-[-0.01em]">
-            Find your next home in Colombo
+            Find your next home in Sri Lanka
           </h1>
           <p className="mt-4 max-w-[480px] text-lg text-on-brand-muted">
             Houses, annexes, apartments, boarding rooms and shops, listed by the people who manage them.
@@ -18,18 +18,21 @@ export default function ListingsHero({ filters, setFilter, areas }) {
         </motion.div>
         <motion.div
           data-tone="surface"
-          className="flex w-full min-w-0 flex-wrap items-end gap-3.5 rounded-card bg-surface p-5 text-ink lg:w-[500px]"
+          className="grid w-full min-w-0 grid-cols-2 items-end gap-3.5 rounded-card bg-surface p-5 text-ink lg:w-[500px]"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.08 }}
         >
-          <div className="min-w-0 flex-1 basis-36">
+          <div className="min-w-0">
+            <SelectField label="District" emptyLabel="Any district" options={districts} value={filters.district} onChange={(v) => setFilter('district', v)} />
+          </div>
+          <div className="min-w-0">
             <SelectField label="Area" emptyLabel="Any area" options={areas.map((a) => ({ value: a, label: a }))} value={filters.area} onChange={(v) => setFilter('area', v)} />
           </div>
-          <div className="min-w-0 flex-1 basis-36">
+          <div className="min-w-0">
             <SelectField label="Monthly rent" emptyLabel="Any price" options={MAX_RENTS} value={filters.maxRent} onChange={(v) => setFilter('maxRent', v)} />
           </div>
-          <a href="#homes" className={buttonClass('primary', 'h-12 flex-1 basis-28 px-3 whitespace-nowrap')}>See homes</a>
+          <a href="#homes" className={buttonClass('primary', 'h-12 px-3 whitespace-nowrap')}>See homes</a>
         </motion.div>
       </div>
       <img

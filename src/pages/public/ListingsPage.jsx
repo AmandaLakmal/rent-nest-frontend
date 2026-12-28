@@ -8,6 +8,7 @@ import Pagination from '../../components/navigation/Pagination'
 import { useApi } from '../../hooks/useApi'
 import { useListingFilters } from '../../hooks/useListingFilters'
 import { usePageParam } from '../../hooks/usePageParam'
+import { DISTRICT_OPTIONS } from '../../utils/districts'
 import LandlordSection from './LandlordSection'
 import ListingsHero from './ListingsHero'
 
@@ -16,15 +17,18 @@ export default function ListingsPage() {
   const page = usePageParam()
   const query = new URLSearchParams(Object.entries({ ...filters, page }).filter(([, value]) => value))
   const { data, error, refetch } = useApi(`/api/public/listings?${query}`, { keepPrevious: true })
-  const areas = useApi('/api/public/listings/areas').data ?? []
-  // A shared link can name an area that has nothing to rent now. Keep it visible in the list.
+  const places = useApi('/api/public/listings/areas').data ?? []
+  // Two districts can have a town with the same name, so each name is listed once.
+  const areas = [...new Set(places.filter((p) => !filters.district || p.district === filters.district).map((p) => p.area))]
+  // A shared link can name a place that has nothing to rent now. Keep it visible in the list.
   const areaOptions = filters.area && !areas.includes(filters.area) ? [filters.area, ...areas] : areas
-  const filtered = Boolean(filters.type || filters.area || filters.maxRent)
+  const districtOptions = DISTRICT_OPTIONS.filter((d) => d.value === filters.district || places.some((p) => p.district === d.value))
+  const filtered = Boolean(filters.type || filters.district || filters.area || filters.maxRent)
 
   return (
     <>
-      <title>RentNest: places to rent in Colombo</title>
-      <ListingsHero filters={filters} setFilter={setFilter} areas={areaOptions} />
+      <title>RentNest: places to rent in Sri Lanka</title>
+      <ListingsHero filters={filters} setFilter={setFilter} districts={districtOptions} areas={areaOptions} />
 
       <section id="homes" aria-labelledby="homes-title" className="mx-auto max-w-[1200px] scroll-mt-4 px-4 pt-14 pb-16 sm:px-6">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
@@ -39,7 +43,7 @@ export default function ListingsPage() {
 
         {error ? <ErrorState message={error.message} onRetry={refetch} /> : !data ? <CardsSkeleton /> : data.items.length === 0 ? (
           filtered
-            ? <EmptyState title="No homes match these filters." text="Try another area or a higher rent." actionLabel="Clear the filters" onAction={clear} />
+            ? <EmptyState title="No homes match these filters." text="Try another place or a higher rent." actionLabel="Clear the filters" onAction={clear} />
             : <EmptyState title="No places are listed right now." text="Please look again soon." />
         ) : (
           <>

@@ -8,6 +8,7 @@ import Pagination from '../../components/navigation/Pagination'
 import AppButton from '../../components/ui/AppButton'
 import { useApi } from '../../hooks/useApi'
 import { usePageParam } from '../../hooks/usePageParam'
+import { placeName } from '../../utils/districts'
 
 function summary({ units, available, occupied }) {
   if (units === 0) return 'No units yet'
@@ -44,7 +45,7 @@ export default function PropertiesPage() {
                   <span className="grid size-12 shrink-0 place-items-center rounded-control bg-soft text-primary"><Building2 size={24} aria-hidden="true" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-lg font-semibold break-words">{p.name}</span>
-                    <span className="block text-muted">{p.area}</span>
+                    <span className="block text-muted">{placeName(p)}</span>
                     <span className="mt-1 block">{summary(p)}</span>
                   </span>
                   <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden="true" />

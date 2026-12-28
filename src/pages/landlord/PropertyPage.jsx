@@ -15,6 +15,7 @@ import { useToast } from '../../hooks/useToast'
 import { formatRupees } from '../../utils/money'
 import { typeImage, typeLabel, unitFacts } from '../../utils/units'
 import ManagersDialog from './ManagersDialog'
+import { placeName } from '../../utils/districts'
 
 function UnitCard({ unit }) {
   return (
@@ -57,7 +58,7 @@ export default function PropertyPage() {
       />
       <section aria-label="Details" className="mb-9 rounded-card bg-soft p-5">
         <dl className="grid gap-4 sm:grid-cols-3">
-          <div><dt className="text-sm text-muted">Area</dt><dd className="font-medium break-words">{property.area}</dd></div>
+          <div><dt className="text-sm text-muted">Area</dt><dd className="font-medium break-words">{placeName(property)}</dd></div>
           <div><dt className="text-sm text-muted">Landlord</dt><dd className="font-medium break-words">{property.landlord.fullName}</dd></div>
           <div><dt className="text-sm text-muted">Managers</dt><dd className="font-medium break-words">{property.managers.map((m) => m.fullName).join(', ') || 'None'}</dd></div>
         </dl>
