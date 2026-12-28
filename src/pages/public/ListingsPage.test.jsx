@@ -8,7 +8,7 @@ import { unitFacts } from '../../utils/units'
 import ListingPage from './ListingPage'
 import ListingsPage from './ListingsPage'
 
-const annexe = { id: 7, title: 'Quiet annexe', type: 'ANNEXE', area: 'Malabe', district: 'COLOMBO', bedrooms: 1, bathrooms: 1, floorArea: null, monthlyRent: 38000, companyName: 'Perera Homes', photos: [] }
+const annexe = { id: 7, title: 'Quiet annexe', type: 'ANNEXE', area: 'Malabe', district: 'COLOMBO', bedrooms: 1, bathrooms: 1, floorArea: null, monthlyRent: 38000, features: ['PARKING'], companyName: 'Perera Homes', photos: [] }
 const pageOf = (items) => ({ items, page: 0, size: 12, totalItems: items.length, totalPages: 1 })
 let requests
 
@@ -55,6 +55,30 @@ test('choosing a district shows only its areas and forgets the old area', async 
   await waitFor(() => expect(names('Area')).toEqual(['Any area', 'Peradeniya']))
   expect(router.state.location.search).toBe('?district=KANDY')
   expect(requests.some((r) => r.path === '/api/public/listings?district=KANDY')).toBe(true)
+})
+
+test('more filters are sent to the backend and can be removed one by one', async () => {
+  const router = open('/?minRent=25000&features=POOL,PARKING&minBedrooms=99')
+  await screen.findByText('Quiet annexe')
+  // Only values that the page offers are used.
+  expect(requests.some((r) => r.path === '/api/public/listings?minRent=25000&features=PARKING')).toBe(true)
+  expect([...screen.getByLabelText('Highest rent').options].map((o) => o.value).slice(0, 3)).toEqual(['', '25000', '35000'])
+
+  fireEvent.click(screen.getByText('More filters'))
+  fireEvent.click(screen.getByLabelText('Furnished'))
+  fireEvent.change(screen.getByLabelText('Bedrooms'), { target: { value: '2' } })
+  fireEvent.click(screen.getByLabelText('Homes with photos'))
+  fireEvent.change(screen.getByLabelText('Sort by'), { target: { value: 'RENT_LOW' } })
+  await waitFor(() => expect(Object.fromEntries(new URLSearchParams(router.state.location.search))).toEqual({
+    minRent: '25000', features: 'FURNISHED,PARKING', minBedrooms: '2', photos: 'true', sort: 'RENT_LOW',
+  }))
+
+  fireEvent.click(screen.getByLabelText('Remove filter: Parking'))
+  fireEvent.click(screen.getByLabelText('Remove filter: With photos'))
+  await waitFor(() => expect(new URLSearchParams(router.state.location.search).get('features')).toBe('FURNISHED'))
+  expect(screen.queryByLabelText('Remove filter: With photos')).toBeNull()
+  fireEvent.click(screen.getByText('Clear all'))
+  await waitFor(() => expect(router.state.location.search).toBe(''))
 })
 
 test('a place names its district once', () => {

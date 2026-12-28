@@ -7,7 +7,7 @@ import AppButton from '../../components/ui/AppButton'
 import { useApi } from '../../hooks/useApi'
 import { placeName } from '../../utils/districts'
 import { formatRupees } from '../../utils/money'
-import { typeLabel, unitFacts } from '../../utils/units'
+import { FEATURE_OPTIONS, typeLabel, unitFacts } from '../../utils/units'
 import EnquiryForm from './EnquiryForm'
 import Gallery from './Gallery'
 
@@ -50,7 +50,7 @@ export default function ListingPage() {
               {formatRupees(home.monthlyRent)} <span className="font-sans text-base font-normal text-muted">a month</span>
             </p>
             <ul className="mt-5 flex flex-wrap gap-2">
-              {[typeLabel(home.type), ...unitFacts(home)].map((fact) => (
+              {[typeLabel(home.type), ...unitFacts(home), ...FEATURE_OPTIONS.filter((o) => home.features.includes(o.value)).map((o) => o.label)].map((fact) => (
                 <li key={fact} className="rounded-lg bg-soft px-3 py-1.5 font-medium">{fact}</li>
               ))}
             </ul>
