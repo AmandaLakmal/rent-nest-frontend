@@ -55,12 +55,10 @@ export default function Footer() {
         ))}
         <div>
           <h2 className="mb-2 text-lg text-accent">Contact</h2>
-          {/* TODO: the owner will supply the real phone, email and address. */}
-          <address className="space-y-3 pt-2 not-italic">
-            <p>Udawatta Software</p>
-            <p>[YOUR PHONE]</p>
-            <p>[YOUR EMAIL]</p>
-            <p>[YOUR ADDRESS]</p>
+          <address className="not-italic">
+            <p className="py-2.5">Udawatta Software</p>
+            <p><a href="tel:+94740862346" className={linkClass}>+94 74 086 2346</a></p>
+            <p><a href="mailto:lakmalamanda@gmail.com" className={`${linkClass} break-all`}>lakmalamanda@gmail.com</a></p>
           </address>
         </div>
       </div>
