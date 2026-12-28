@@ -1,13 +1,14 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import MoneyField from '../../components/form/MoneyField'
+import { placeName } from '../../utils/districts'
 import { formatRupees } from '../../utils/money'
 import { unitFacts } from '../../utils/units'
 import ListingPage from './ListingPage'
 import ListingsPage from './ListingsPage'
 
-const annexe = { id: 7, title: 'Quiet annexe', type: 'ANNEXE', area: 'Malabe', bedrooms: 1, bathrooms: 1, floorArea: null, monthlyRent: 38000, companyName: 'Perera Homes', photos: [] }
+const annexe = { id: 7, title: 'Quiet annexe', type: 'ANNEXE', area: 'Malabe', district: 'COLOMBO', bedrooms: 1, bathrooms: 1, floorArea: null, monthlyRent: 38000, companyName: 'Perera Homes', photos: [] }
 const pageOf = (items) => ({ items, page: 0, size: 12, totalItems: items.length, totalPages: 1 })
 let requests
 
@@ -16,7 +17,7 @@ beforeEach(() => {
   document.cookie = 'XSRF-TOKEN=test'
   vi.stubGlobal('fetch', async (path, options) => {
     requests.push({ path, ...options })
-    const body = path.endsWith('/areas') ? ['Malabe', 'Nugegoda']
+    const body = path.endsWith('/areas') ? [{ district: 'COLOMBO', area: 'Malabe' }, { district: 'KANDY', area: 'Peradeniya' }, { district: null, area: 'Old Town' }]
       : path.endsWith('/7') ? annexe
       : path.includes('type=SHOP') ? pageOf([]) : pageOf([annexe])
     return { ok: true, status: 200, json: async () => body }
@@ -34,13 +35,33 @@ test('shows listings from the backend', async () => {
   open()
   expect(await screen.findByText('Rs. 38,000')).toBeTruthy()
   expect(screen.getByText('1 place')).toBeTruthy()
-  expect(screen.getByText('Malabe · 1 bed · 1 bath')).toBeTruthy()
+  expect(screen.getByText('Malabe, Colombo · 1 bed · 1 bath')).toBeTruthy()
 })
 
 test('filters in the address are sent to the backend, and unknown ones are not', async () => {
   open('/?type=CASTLE&area=Malabe&maxRent=50000')
   await screen.findByText('Quiet annexe')
   expect(requests.some((r) => r.path === '/api/public/listings?area=Malabe&maxRent=50000')).toBe(true)
+})
+
+test('choosing a district shows only its areas and forgets the old area', async () => {
+  const router = open('/?area=Malabe')
+  await screen.findByText('Quiet annexe')
+  const names = (label) => [...screen.getByLabelText(label).options].map((o) => o.text)
+  expect(names('District')).toEqual(['Any district', 'Colombo', 'Kandy'])
+  expect(names('Area')).toEqual(['Any area', 'Malabe', 'Peradeniya', 'Old Town'])
+
+  fireEvent.change(screen.getByLabelText('District'), { target: { value: 'KANDY' } })
+  await waitFor(() => expect(names('Area')).toEqual(['Any area', 'Peradeniya']))
+  expect(router.state.location.search).toBe('?district=KANDY')
+  expect(requests.some((r) => r.path === '/api/public/listings?district=KANDY')).toBe(true)
+})
+
+test('a place names its district once', () => {
+  expect(placeName({ area: 'Peradeniya', district: 'KANDY' })).toBe('Peradeniya, Kandy')
+  expect(placeName({ area: 'Kandy', district: 'KANDY' })).toBe('Kandy')
+  expect(placeName({ area: 'Colombo 5', district: 'COLOMBO' })).toBe('Colombo 5')
+  expect(placeName({ area: 'Old Town', district: null })).toBe('Old Town')
 })
 
 test('no matches shows a way to clear the filters', async () => {

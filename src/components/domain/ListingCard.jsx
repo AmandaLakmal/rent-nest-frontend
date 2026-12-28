@@ -1,5 +1,6 @@
 import { MapPin } from 'lucide-react'
 import { Link } from 'react-router'
+import { placeName } from '../../utils/districts'
 import { formatRupees } from '../../utils/money'
 import { typeImage, unitFacts } from '../../utils/units'
 import AppButton from '../ui/AppButton'
@@ -29,7 +30,7 @@ export default function ListingCard({ listing }) {
         </h3>
         <p className="mt-1 mb-4 flex items-start gap-1.5 text-muted">
           <MapPin size={16} className="mt-1 shrink-0" aria-hidden="true" />
-          {[listing.area, ...unitFacts(listing)].join(' · ')}
+          {[placeName(listing), ...unitFacts(listing)].join(' · ')}
         </p>
         <AppButton variant="soft" className="relative mt-auto w-full" to={`${path}#enquiry`} aria-label={`Send an enquiry about ${listing.title}`}>
           Send an enquiry

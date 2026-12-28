@@ -14,7 +14,7 @@ export const tours = {
   ],
   'add-property': [
     ['property-place', 'Name and address', 'Use a name you will recognise. The address is private: visitors never see it.'],
-    ['property-area', 'Area', 'Visitors search by area, so use the usual name, such as Nugegoda.'],
+    ['property-area', 'District and area', 'Visitors search by district and area, so use the usual name, such as Nugegoda.'],
     ['property-landlord', 'Landlord', 'Choose who owns this property. They will see it when they log in.'],
     ['save', 'Save', 'Save the property first. Next you add the units you rent out.'],
   ],

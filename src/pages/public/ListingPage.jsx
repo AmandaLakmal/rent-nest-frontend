@@ -5,6 +5,7 @@ import CardsSkeleton from '../../components/feedback/CardsSkeleton'
 import ErrorState from '../../components/feedback/ErrorState'
 import AppButton from '../../components/ui/AppButton'
 import { useApi } from '../../hooks/useApi'
+import { placeName } from '../../utils/districts'
 import { formatRupees } from '../../utils/money'
 import { typeLabel, unitFacts } from '../../utils/units'
 import EnquiryForm from './EnquiryForm'
@@ -43,7 +44,7 @@ export default function ListingPage() {
             <h1 className="mt-6 text-[34px] break-words">{home.title}</h1>
             <p className="mt-2 flex items-center gap-1.5 text-lg text-muted">
               <MapPin size={18} className="shrink-0" aria-hidden="true" />
-              {home.area}
+              {placeName(home)}
             </p>
             <p className="mt-4 font-heading text-3xl font-semibold">
               {formatRupees(home.monthlyRent)} <span className="font-sans text-base font-normal text-muted">a month</span>
