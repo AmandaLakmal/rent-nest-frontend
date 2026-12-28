@@ -19,5 +19,9 @@ export function companyInAddress(host = window.location.hostname) {
 export const mainUrl = (path) => siteUrl('listings', path)
 
 /** Where the portal of this user is, or null when this address is already right. */
-export const otherAddress = (user, path) =>
-  appDomain() && companyInAddress() !== user.subdomain ? siteUrl(user.subdomain, path) : null
+export function otherAddress(user, path) {
+  // The system owner has a reserved subdomain, so they stay on the main site.
+  const company = RESERVED.includes(user.subdomain) ? null : user.subdomain
+  if (!appDomain() || companyInAddress() === company) return null
+  return company ? siteUrl(company, path) : mainUrl(path)
+}

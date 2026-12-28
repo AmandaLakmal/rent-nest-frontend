@@ -8,7 +8,7 @@ import { STAFF, homePath, roleLabel } from '../utils/roles'
 
 // Pages are added here as they are built.
 const linksFor = (user) => [
-  { to: homePath(user), label: 'Home', Icon: House, end: true },
+  user.role === 'SYSTEM_OWNER' ? { to: '/owner', label: 'Companies', Icon: Building2, end: true } : { to: homePath(user), label: 'Home', Icon: House, end: true },
   ...[
     { to: '/landlord/payments', label: 'Payments', Icon: Wallet, roles: STAFF },
     { to: '/landlord/repairs', label: 'Repairs', Icon: Wrench, roles: STAFF },
