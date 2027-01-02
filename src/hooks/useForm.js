@@ -50,8 +50,10 @@ export function useForm(initial, rules = {}) {
     } catch (error) {
       const fields = error.fields ?? {}
       const known = Object.keys(fields).some((name) => name in values)
+      const shown = [...form.elements].some((e) => fields[e.name])
       if (known) show(fields)
-      else setFormError(Object.values(fields)[0] ?? error.message)
+      // A message for a field that is not on the page would be lost, so it goes to the top of the form.
+      if (!shown) setFormError(Object.values(fields)[0] ?? error.message)
     } finally {
       busy.current = false
       setSaving(false)
