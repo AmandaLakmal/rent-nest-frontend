@@ -2,6 +2,7 @@ import { useNavigate, useParams } from 'react-router'
 import { createProperty, updateProperty } from '../../api/properties'
 import ErrorState from '../../components/feedback/ErrorState'
 import Skeleton from '../../components/feedback/Skeleton'
+import ComboField from '../../components/form/ComboField'
 import FormError from '../../components/form/FormError'
 import LeaveGuard from '../../components/form/LeaveGuard'
 import SelectField from '../../components/form/SelectField'
@@ -55,7 +56,7 @@ function PropertyForm({ property, landlords }) {
         <TextField label="Address" hint="Private. Visitors never see it." autoComplete="off" {...form.field('address')} />
       </div>
       <div data-tour="property-area" className="space-y-5">
-        <SelectField label="District" emptyLabel="Choose the district" options={DISTRICT_OPTIONS} {...form.field('district')} />
+        <ComboField label="District" placeholder="Type or choose the district" options={DISTRICT_OPTIONS} {...form.field('district')} />
         <TextField label="Town or area" hint="Shown to visitors, such as Nugegoda. You can type any place." list="areas" {...form.field('area')} />
         <datalist id="areas">{townsIn(form.values.district).map((a) => <option key={a} value={a} />)}</datalist>
       </div>

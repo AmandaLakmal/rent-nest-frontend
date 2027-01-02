@@ -25,10 +25,10 @@ test('an older property needs a district before it is saved', async () => {
   )
 
   fireEvent.click(await screen.findByText('Save changes'))
-  expect(screen.getAllByText('Choose the district').length).toBe(2)
+  expect(screen.getByText('Choose the district')).toBeTruthy()
   expect(sent).toEqual([])
 
-  fireEvent.change(screen.getByLabelText('District'), { target: { value: 'KANDY' } })
+  fireEvent.change(screen.getByLabelText('District'), { target: { value: 'kandy' } })
   expect([...document.querySelectorAll('#areas option')].map((o) => o.value)).toContain('Peradeniya')
   fireEvent.click(screen.getByText('Save changes'))
   expect(await screen.findByText('Saved page')).toBeTruthy()
