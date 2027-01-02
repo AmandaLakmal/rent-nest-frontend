@@ -4,14 +4,16 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { AuthContext } from '../../context/auth-context'
 import SignUpPage from './SignUpPage'
 
-let sent
+let sent, refused
 const person = { fullName: 'Nimal Perera', email: 'nimal@example.com', password: 'long password' }
 
 beforeEach(() => {
   sent = []
+  refused = null
   document.cookie = 'XSRF-TOKEN=test'
   vi.stubGlobal('fetch', async (path, request) => {
     sent.push([path, JSON.parse(request.body)])
+    if (refused) return { ok: false, status: 400, json: async () => ({ status: 400, message: 'Please check the form', fields: refused }) }
     return { ok: true, status: 201, json: async () => ({ fullName: 'Nimal Perera', role: 'COMPANY_ADMIN' }) }
   })
   const router = createMemoryRouter([{ path: '/signup', element: <SignUpPage /> }, { path: '*', element: <p>Signed up</p> }], { initialEntries: ['/signup'] })
@@ -44,4 +46,11 @@ test('a company also needs a name and a web address', async () => {
   type('Company name', 'Lanka Homes')
   save()
   await waitFor(() => expect(sent).toEqual([['/api/public/companies', { companyName: 'Lanka Homes', subdomain: 'lanka-homes', ...person }]]))
+})
+
+test('an answer about a field that is not on the page is still shown', async () => {
+  refused = { companyName: 'Enter your company name' }
+  fillPerson()
+  save()
+  expect(await screen.findByText('Enter your company name')).toBeTruthy()
 })
